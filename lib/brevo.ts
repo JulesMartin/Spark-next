@@ -25,6 +25,7 @@ function getApiKey() {
 // Map campaign slug → Brevo template ID
 // Add one line here for each new campaign
 const CAMPAIGN_TEMPLATES: Record<string, number> = {
+  'autocad-avec-claude-du-plan-vide-au-brouillon-ap': 103,
   'opus-en-conseiller-ap': 99,
   'le-site-deja-pret-ap': 98,
   'l-accroche-qui-retient-l-appel-qui-convertit-ap': 97,
