@@ -334,6 +334,9 @@ body:has(.site) { background: #FDF6FF; color: #15110E; overflow: visible }
 .site .fm input[type=email], .site .fm input[type=text] { width:100%; padding:13px 14px; border:1px solid var(--ink); border-radius:8.4px; background:rgba(255,255,255,.9); font:400 16px/1.2 var(--fb); color:var(--ink); transition:border-color .3s,box-shadow .3s }
 .site .fm input::placeholder { color:#8a7d93 }
 .site .fm input[type=email]:focus, .site .fm input[type=text]:focus, .site .fm input[type=tel]:focus { outline:none; border-color:var(--pur); box-shadow:0 0 0 3px rgba(135,82,184,.22) }
+.site .fm .consent { display:flex; align-items:flex-start; gap:10px; margin:2px 0 0; font:400 13.5px/1.4 var(--fb); color:var(--soft); cursor:pointer }
+.site .fm .consent input { flex:none; width:18px; height:18px; margin:1px 0 0; accent-color:var(--pur); cursor:pointer }
+.site .fm .consent a { color:inherit; text-decoration:underline }
 .site .fm .go { width:100%; margin-top:4px; padding:16px 18px; border:0; border-radius:8.4px; background:linear-gradient(135deg,var(--pur),var(--deep)); color:#fff; font:600 16.5px/1.1 var(--fb); cursor:pointer; box-shadow:0 12px 24px -12px rgba(75,19,105,.7); transition:transform .3s var(--ease),filter .3s,box-shadow .3s var(--ease),opacity .3s }
 .site .fm .go:hover:not(:disabled) { transform:translateY(-1px); filter:brightness(1.1); box-shadow:0 16px 30px -12px rgba(75,19,105,.8) }
 .site .fm .go:disabled { opacity:.45; cursor:not-allowed }

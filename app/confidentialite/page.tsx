@@ -14,7 +14,7 @@ export default function ConfidentialitePage() {
           Politique de confidentialité
         </h1>
         <p className="upd in0" style={{ marginTop: -24, marginBottom: 0 }}>
-          Mise à jour : juin 2026
+          Mise à jour : 27 novembre 2026
         </p>
 
         <Section title="Responsable du traitement">
@@ -42,8 +42,15 @@ export default function ConfidentialitePage() {
           <ul>
             <li>L&apos;envoi de la ressource demandée par email <em>(exécution d&apos;un contrat)</em></li>
             <li>L&apos;envoi de contenus éducatifs et d&apos;actualités Spark <em>(consentement)</em></li>
-            <li>Te recontacter par téléphone ou par message au sujet des ressources demandées et des offres Spark <em>(consentement)</em></li>
+            <li>Te recontacter par téléphone ou par message au sujet des ressources demandées et des offres Spark et Auto-Post <em>(consentement)</em></li>
           </ul>
+          <p className="mt-3">
+            <strong>Démarchage par téléphone :</strong> en cochant la case du formulaire, tu acceptes d&apos;être contacté(e) par
+            téléphone (appel, SMS ou message) par Jules Martin au sujet de la ressource demandée et de ses offres. Tu peux retirer
+            cet accord à tout moment, sans justification, en écrivant à contact@jules-api.xyz ou en le disant pendant un appel :
+            ton numéro n&apos;est alors plus utilisé pour te démarcher. Ton numéro n&apos;est jamais vendu ni transmis à d&apos;autres
+            entreprises pour leur propre prospection.
+          </p>
         </Section>
 
         <Section title="Analytics">

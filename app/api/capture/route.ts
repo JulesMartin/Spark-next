@@ -44,8 +44,10 @@ async function capture(request: NextRequest): Promise<NextResponse> {
     const campaign = sanitizeCampaign(body.campaign, 'default')
     const socialHandle = sanitizeHandle(body.social_handle)
     const config = getCampaignConfig(campaign)
-    // Les campagnes configurées ne demandent ni téléphone ni pseudo.
-    const phone = config ? null : sanitizePhone(body.phone)
+    // Téléphone demandé partout, guides Auto-Post compris (décision de Jules, 27/11).
+    const phone = sanitizePhone(body.phone)
+    // Case « J'accepte la politique de confidentialité » (qui couvre le démarchage par téléphone) : obligatoire.
+    const consent = body.consent === true
 
     if (!firstName) {
       return NextResponse.json({ error: 'Prénom requis.' }, { status: 400 })
@@ -53,8 +55,11 @@ async function capture(request: NextRequest): Promise<NextResponse> {
     if (!email) {
       return NextResponse.json({ error: 'Adresse email invalide.' }, { status: 400 })
     }
-    if (!phone && !config) {
+    if (!phone) {
       return NextResponse.json({ error: 'Numéro de téléphone requis.' }, { status: 400 })
+    }
+    if (!consent) {
+      return NextResponse.json({ error: 'Coche la case pour accepter la politique de confidentialité.' }, { status: 400 })
     }
     if (!campaign) {
       return NextResponse.json({ error: 'Campagne invalide.' }, { status: 400 })
@@ -142,6 +147,9 @@ async function capture(request: NextRequest): Promise<NextResponse> {
         campaign,
         is_new_subscriber: !existing,
         is_new_campaign: isNewCampaign,
+        // Preuve de l'accord : la case cochée (politique de confidentialité + recontact par téléphone), avec l'heure de l'événement
+        privacy_consent: true,
+        phone_contact_consent: true,
       },
     })
     await posthog.shutdown()

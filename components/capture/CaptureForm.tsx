@@ -16,6 +16,7 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
   const [dialCode, setDialCode] = useState(DEFAULT_PHONE_COUNTRY.dial)
   const [socialHandle, setSocialHandle] = useState('')
   const [website, setWebsite] = useState('')
+  const [consent, setConsent] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMsg, setErrorMsg] = useState('')
 
@@ -34,7 +35,8 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
           campaign,
           social_handle: socialHandle.trim() || undefined,
           website,
-          ...(config ? {} : { phone: `${dialCode.trim()} ${phone.trim()}` }),
+          phone: `${dialCode.trim()} ${phone.trim()}`,
+          consent,
         }),
       })
       const data = await res.json()
@@ -109,6 +111,17 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
             <span className="block text-sm font-semibold mb-2" style={apLabel}>Email *</span>
             <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ton@email.com" className="w-full px-5 py-4 text-base outline-none placeholder:text-[#f2ebdd]/40 focus:!border-[#ffa17f]" style={apInput} />
           </label>
+          <div style={{ minWidth: 0 }}>
+            <span className="block text-sm font-semibold mb-2" style={apLabel}>Téléphone *</span>
+            <PhoneInput variant="rounded" dark value={phone} onChange={setPhone} dialCode={dialCode} onDialCodeChange={setDialCode} />
+          </div>
+          <label className="flex items-start gap-3 text-sm cursor-pointer" style={{ ...apLabel, color: 'rgba(242,235,221,0.85)' }}>
+            <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer" style={{ accentColor: '#ffa17f' }} />
+            <span>
+              J&apos;accepte la{' '}
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">politique de confidentialité</a>, y compris d&apos;être recontacté(e) par téléphone.
+            </span>
+          </label>
         </div>
         <button
           type="submit"
@@ -119,8 +132,7 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
           {status === 'loading' ? 'Envoi…' : config.button}
         </button>
         <p className="mt-5 text-xs text-center" style={{ color: 'rgba(242,235,221,0.6)', fontFamily: 'var(--font-dm-sans), system-ui, sans-serif' }}>
-          {config.consent ? `${config.consent} ` : ''}Informations jamais revendues.{' '}
-          <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">Politique de confidentialité</a>
+          {config.consent ? `${config.consent} ` : ''}Informations jamais revendues.
         </p>
         {status === 'error' && (
           <p className="mt-3 text-sm text-center" style={{ color: '#ffb4a0' }}>{errorMsg}</p>
@@ -171,16 +183,21 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
         />
       </div>
 
+      <label className="consent">
+        <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+        <span>
+          J&apos;accepte la{' '}
+          <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>, y compris d&apos;être recontacté(e) par téléphone.
+        </span>
+      </label>
+
       <button type="submit" className="go" disabled={status === 'loading'}>
         {status === 'loading' ? 'Envoi…' : 'Recevoir gratuitement'}
       </button>
 
       {status === 'error' && <p className="err">{errorMsg}</p>}
 
-      <p className="rgpd">
-        Informations jamais revendues.{' '}
-        <a href="/confidentialite" target="_blank" rel="noopener noreferrer">Politique de confidentialité</a>
-      </p>
+      <p className="rgpd">Informations jamais revendues.</p>
     </form>
   )
 }
