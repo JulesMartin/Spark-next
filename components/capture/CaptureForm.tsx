@@ -119,7 +119,7 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
             <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer" style={{ accentColor: '#ffa17f' }} />
             <span>
               J&apos;accepte la{' '}
-              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">politique de confidentialité</a>, y compris d&apos;être recontacté(e) par téléphone.
+              <a href="/confidentialite" target="_blank" rel="noopener noreferrer" className="underline">politique de confidentialité</a>
             </span>
           </label>
         </div>
@@ -187,7 +187,7 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
         <input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} />
         <span>
           J&apos;accepte la{' '}
-          <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>, y compris d&apos;être recontacté(e) par téléphone.
+          <a href="/confidentialite" target="_blank" rel="noopener noreferrer">politique de confidentialité</a>
         </span>
       </label>
 

@@ -124,6 +124,14 @@ async function capture(request: NextRequest): Promise<NextResponse> {
         .eq('email', email)
     }
 
+    // La case « J'accepte la politique de confidentialité » (qui couvre le démarchage par téléphone) : gardée en base
+    // à chaque envoi. À part, et sans bloquer la capture si les colonnes manquent (migration 20261127_add_privacy_consent.sql).
+    const { error: consentError } = await supabase
+      .from('email_subscribers')
+      .update({ privacy_consent: true, privacy_consent_at: new Date().toISOString() })
+      .eq('email', email)
+    if (consentError) console.error('Supabase consent update error:', consentError)
+
     await upsertBrevoContact({ email, campaigns: allCampaigns, socialHandle, firstName, unsubscribed })
 
     let emailSent = true
