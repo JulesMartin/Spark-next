@@ -34,8 +34,24 @@ Corollaire : un désinscrit qui remplit à nouveau un formulaire reçoit bien sa
 (envoi transactionnel unitaire) mais n'est **pas** remis dans la liste séquence
 (`upsertBrevoContact` reçoit `unsubscribed: true` et n'envoie aucun `listIds`).
 
-Le cron `sync-sheet` lit déjà la blacklist Brevo et propage vers Supabase + Google Sheet,
-donc les désinscriptions faites depuis le lien natif de Brevo restent cohérentes.
+Le cron `sync-sheet` lit la blacklist Brevo (`emailBlacklisted`) et la propage vers Supabase
+et Google Sheet.
+
+## Liste de blocage transactionnelle (constaté le 11/11/2026)
+
+Brevo tient une **troisième** liste, à part de la blacklist et de Supabase : les contacts bloqués
+en transactionnel (`/v3/smtp/blockedContacts`, motifs `unsubscribedViaEmail`, hard bounce,
+plainte…). Une désinscription par un lien géré par Brevo y met l'adresse **sans** toucher
+`emailBlacklisted` ni Supabase. Brevo accepte alors l'envoi puis le jette (`blocked` dans les
+événements) : le code ne voit aucune erreur.
+
+- `/api/capture` débloque l'adresse avant d'envoyer la ressource demandée
+  (`unblockTransactionalContact`, `lib/brevo.ts`). Si elle était bloquée, la ligne Supabase passe
+  en `unsubscribed = true` : la personne reçoit son guide, puis plus aucune séquence.
+- `sync-sheet` **ne lit pas** cette liste : les crons de séquence continuent d'envoyer à ces
+  contacts, Brevo bloque, et l'étape est comptée comme envoyée. Non corrigé.
+
+Détail : `DOCUMENTATION/journal/2026-11-11-capture-adresse-bloquee-brevo.md`.
 
 ## État au 26/09/2026
 

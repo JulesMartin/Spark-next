@@ -13,11 +13,14 @@ Parcours : vidéo Instagram → `jules-api.com/capture?c=auto-post-guide` → pr
 | `supabase/migrations/20261102_add_campaign_sequences.sql` | Table `campaign_sequences` |
 
 Règles :
+- **Depuis le 30/11/2026**, un guide `-ap` dont le modèle Brevo est au-dessus de 105 ouvre la pop-up Spark par-dessus l'accueil et y reste (`usesSparkGate`, `lib/brevo.ts`). Les guides d'avant (≤ 105) et `auto-post-guide` gardent la landing Auto-Post.
+- Chaque demande renvoie la ressource, même déjà reçue. Si Brevo refuse l'envoi, le visiteur voit une erreur au lieu de « C'est dans ta boîte ».
 - Une campagne absente de `CAMPAIGN_CONFIGS` garde le comportement standard de `/capture`, sans aucun changement.
 - La campagne Auto-Post ne démarre pas la séquence de bienvenue (celle qui vend l'audit).
 - Une relance par contact et par passage, jamais le jour même du guide, jamais le jour d'un mail de la séquence de bienvenue.
 - Modèle Brevo non renseigné : l'étape attend sans être consommée.
 - Guide non parti (quota, panne) : le visiteur est redirigé avec `guide=retard` et le cron le renvoie au passage suivant.
+- Adresse dans la liste de blocage transactionnelle de Brevo (désinscription par lien Brevo) : `/api/capture` la débloque avant d'envoyer le guide, puis la marque désinscrite dans Supabase (voir `DESINSCRIPTION.md`).
 - Le plafond `SEQUENCE_DAILY_CAP` est partagé : séquence de bienvenue d'abord, puis guides en retard, puis relances.
 - Les relances passent par `/api/cron/sync-sheet` (9 h UTC), comme la séquence de bienvenue.
 
@@ -61,4 +64,4 @@ where sequence_key = 'auto-post' group by 1, 2 order by 1, 2;
 
 - Un achat fait avec une autre adresse que celle du guide ne coupe pas les relances.
 - Un remboursement ne relance pas la séquence.
-- Les statistiques du site et de la landing sont dans deux projets PostHog distincts. Les `utm_*` de la redirection remontent quand même jusqu'à la licence (source de l'achat).
+- PostHog : la landing envoie dans « Default project » (317893, compte `contact@jules-api.xyz`). Le site doit y être regroupé (11/11, Vercel à faire), voir `DOCUMENTATION/POSTHOG.md`. Les `utm_*` de la redirection remontent quand même jusqu'à la licence (source de l'achat).
