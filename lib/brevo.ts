@@ -262,15 +262,9 @@ export function hasCampaignTemplate(campaign: string): boolean {
 // Bascule du 30/11/2026 : tout guide « -ap » créé après le modèle 105 ouvre la pop-up Spark et arrive sur l'accueil.
 // Les guides d'avant gardent la landing Auto-Post. (n8n crée les modèles dans l'ordre, donc leur numéro ne fait que monter.)
 const LAST_AUTO_POST_LANDING_TEMPLATE = 105
-// Guides d'avant la bascule dont le PDF (donc le modèle) a été refait le 30/11 : leur page ne change pas.
-const KEPT_ON_LANDING = new Set([
-  'opus-en-conseiller-ap',
-  'les-5-connecteurs-qui-debloquent-claude-ap',
-  'autocad-avec-claude-du-plan-vide-au-brouillon-ap',
-])
 
 export function usesSparkGate(campaign: string): boolean {
-  return campaign.endsWith('-ap') && !KEPT_ON_LANDING.has(campaign) && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
+  return campaign.endsWith('-ap') && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
 }
 
 export async function sendCampaignEmail(email: string, campaign: string): Promise<boolean> {

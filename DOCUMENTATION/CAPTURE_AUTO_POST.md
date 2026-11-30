@@ -13,7 +13,7 @@ Parcours : vidéo Instagram → `jules-api.com/capture?c=auto-post-guide` → pr
 | `supabase/migrations/20261102_add_campaign_sequences.sql` | Table `campaign_sequences` |
 
 Règles :
-- **Depuis le 30/11/2026**, un guide `-ap` dont le modèle Brevo est au-dessus de 105 ouvre la pop-up Spark par-dessus l'accueil et y reste (`usesSparkGate`, `lib/brevo.ts`). Les guides d'avant (≤ 105) et `auto-post-guide` gardent la landing Auto-Post.
+- **Depuis le 30/11/2026**, un guide `-ap` dont le modèle Brevo est au-dessus de 105 ouvre la pop-up Spark par-dessus l'accueil et y reste (`usesSparkGate`, `lib/brevo.ts`). Les guides d'avant (≤ 105) et `auto-post-guide` gardent la landing Auto-Post. Les guides Opus, Connecteurs et AutoCAD, refaits le 30/11 (modèles 106 à 108), ouvrent donc aussi la pop-up.
 - Chaque demande renvoie la ressource, même déjà reçue. Si Brevo refuse l'envoi, le visiteur voit une erreur au lieu de « C'est dans ta boîte ».
 - Une campagne absente de `CAMPAIGN_CONFIGS` garde le comportement standard de `/capture`, sans aucun changement.
 - La campagne Auto-Post ne démarre pas la séquence de bienvenue (celle qui vend l'audit).
