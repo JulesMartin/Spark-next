@@ -10,7 +10,7 @@ function inline(s: string, k: string): ReactNode[] {
   let last = 0, i = 0, m: RegExpExecArray | null
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(s.slice(last, m.index))
-    if (m[1]) out.push(<strong key={`${k}-${i++}`}>{m[1]}</strong>)
+    if (m[1]) out.push(<strong key={`${k}-${i++}`}>{inline(m[1], `${k}-${i}b`)}</strong>)
     else if (m[2]) out.push(<code key={`${k}-${i++}`}>{m[2]}</code>)
     else if (m[4].startsWith('/')) out.push(<Link key={`${k}-${i++}`} href={m[4]}>{m[3]}</Link>)
     else out.push(<a key={`${k}-${i++}`} href={m[4]} target="_blank" rel="noopener noreferrer">{m[3]}</a>)
