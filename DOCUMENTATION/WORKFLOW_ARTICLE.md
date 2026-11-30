@@ -86,7 +86,19 @@ Retourner uniquement un objet JSON valide :
 
 ---
 
-## Étape 3 — Créer le draft dans Sanity
+## Étape 3 — Passe humanizer (obligatoire, à chaque article)
+
+Appliquer le skill **`/humanizer`** (`~/.claude/skills/humanizer/SKILL.md`, mode « embedded ») sur `title`, `excerpt` et `body`, **avant** d'envoyer à Sanity.
+
+- **Échantillon de voix** : le transcript de la vidéo. Reprendre les mots, les tournures et le rythme de Jules (pas les répétitions de l'oral ni les erreurs de sous-titres).
+- Le skill est écrit pour l'anglais : chercher les mêmes tics **en français** (« ce n'est pas X, c'est Y », phrase-chute qui répète le paragraphe, triplets forcés, entrée en scène, « véritable », « permet de »…). Garder l'orthographe et les guillemets français.
+- **Ne pas toucher** : faits, chiffres, noms, citations, liens, commandes en `code`, slug, tags.
+- **Garder ce que demande `SEO-optimization.md`** : mot-clé (première ligne, plusieurs titres, dernier paragraphe), listes, FAQ, gras sur les passages importants. Le §19 du skill (gras décoratif) ne retire que le gras sans raison. Pas de tirets longs, même si le transcript en contient.
+- **Contrôle après la passe** : aucun fait, chiffre ou lien perdu ; mot-clé toujours en place ; `excerpt` de 160 caractères au plus. Sinon, corriger avant l'étape suivante.
+
+---
+
+## Étape 4 — Créer le draft dans Sanity
 
 ```bash
 echo '<json>' | node scripts/create-sanity-post.mjs
@@ -99,7 +111,7 @@ Le script :
 
 ---
 
-## Étape 4 — Confirmer à l'utilisateur
+## Étape 5 — Confirmer à l'utilisateur
 
 Afficher :
 - Titre
