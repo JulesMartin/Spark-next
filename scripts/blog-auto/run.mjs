@@ -75,6 +75,8 @@ async function main() {
         Object.assign(item, { state: r.ok ? 'done' : 'rejected', reason: r.reason, slug: r.slug, at: Date.now() })
         if (!r.ok) log('  refusé :', String(r.reason).slice(0, 300))
       } catch (e) {
+        // Limite de l'abonnement : l'article n'y est pour rien, on reprend au prochain passage.
+        if (e.limit || arg('dry')) { errors.push(e.message); log('  arrêt :', e.message.slice(0, 300)); break }
         item.fails = (item.fails ?? 0) + 1
         if (item.fails >= 3) Object.assign(item, { state: 'rejected', reason: e.message })
         errors.push(`${item.subject} : ${e.message}`)

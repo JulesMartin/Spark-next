@@ -95,6 +95,9 @@ export async function ask({ system, prompt, schema, web = false, model = 'opus',
       if (out.is_error) throw new Error(String(out.result).slice(0, 300))
       return out.structured_output ?? JSON.parse(out.result)
     } catch (e) {
+      let info = e.message
+      try { const o = JSON.parse(e.stdout); info = `${o.api_error_status ?? ''} ${o.result ?? ''}` } catch {}
+      if (/\b429\b|rate.?limit|usage limit|session limit/i.test(info + e.message)) throw Object.assign(new Error(`limite Claude : ${info.slice(0, 160)}`), { limit: true })
       if (i >= 1) throw e
       log('  nouvel essai Claude :', e.message.slice(0, 160))
       await new Promise((r) => setTimeout(r, 20_000))
