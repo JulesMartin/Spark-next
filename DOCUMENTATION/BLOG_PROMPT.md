@@ -1,15 +1,21 @@
 # Prompt de génération d'article blog
 
+> Suit `SEO-optimization.md`, qui **prime** sur la structure, le gras, la FAQ, les mots-clés et la longueur (décision de Jules, 30/11/2026). Ce fichier garde la voix, la chasse aux tics d'IA et le format de sortie.
+
 À partir du transcript ci-dessous, génère un article de blog en français pour une audience tech/SaaS/IA (18-34 ans, solopreneurs, créateurs de contenu, indépendants).
 
 ## Règles de rédaction
 
 - Titre accrocheur et honnête — pas clickbait, pas de "vous n'allez pas le croire"
 - Introduction directe qui pose le problème ou l'enjeu — jamais "Dans cet article nous allons voir..."
-- Structure en H2/H3 logique, texte dense, listes seulement si vraiment utiles
-- Ton éducatif et pragmatique : comme si tu expliquais à un ami intelligent ce que tu viens d'apprendre
+- Structure facile à parcourir : H2/H3, listes à puces et listes numérotées, passages importants en gras
+- Mot-clé principal dans la première ligne, dans plusieurs titres et sous-titres, et dans le dernier paragraphe ; mots-clés secondaires et variantes dans tout l'article, sans bourrage (chaque phrase reste naturelle à voix haute)
+- Ton direct, concis et percutant, à la Alex Hormozi, conversationnel : comme si tu conseillais un ami autour d'un café
+- Des exemples pratiques et des conseils actionnables ; pas d'explications de base que tout le monde connaît
+- Des points clés faciles à retenir
+- Une section FAQ complète : `## Questions fréquentes`, puis une vraie question tapée sur Google par `###`, réponse en 2-3 phrases
 - CTA final court vers la chaîne YouTube (ex: "Retrouve la vidéo complète sur la chaîne.")
-- 600 à 900 mots maximum
+- Longueur : ce que le sujet demande, sans plafond fixe. Clarté et utilité avant la longueur, jamais de remplissage
 - Pas de conclusion bateau type "En résumé, nous avons vu que..."
 
 ## Écriture humaine — anti-patterns IA à éliminer
@@ -27,7 +33,7 @@ Conclusions creuses interdites : "L'avenir est prometteur", "Les possibilités s
 ### Grammaire et style
 
 - **Zéro tiret em (—) ou tiret demi-cadratin (–).** Utilise une virgule, un point ou deux-points à la place.
-- **Pas de gras mécanique.** Ne bolde que ce qui est réellement un terme technique ou un nom propre. Pas de phrases entières en gras.
+- **Gras sur les passages importants.** L'idée à retenir, le chiffre, le terme clé, pour une lecture rapide. Quelques mots, pas des paragraphes entiers.
 - **Pas de règle de trois forcée.** Si la liste n'a pas naturellement 3 éléments, n'en invente pas un troisième.
 - **Voix active.** Évite la voix passive pour masquer l'acteur.
 - **Variation de longueur de phrases.** Alterne courtes et longues — pas de rythme uniforme.

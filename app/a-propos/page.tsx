@@ -8,7 +8,7 @@ import { BookButton, SectionTitle, YOUTUBE_URL } from '@/components/public/site-
 
 export const metadata: Metadata = {
   alternates: { canonical: '/a-propos' },
-  title: 'À propos · Spark',
+  title: 'Jules Martin, dashboards et automatisation IA · Spark',
   description: "Jules construit des dashboards qui automatisent l'acquisition et l'administratif des indépendants et des TPE.",
 }
 
