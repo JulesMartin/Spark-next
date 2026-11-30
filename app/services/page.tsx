@@ -6,6 +6,7 @@ import AutomationDemo from '@/components/public/AutomationDemo'
 import { BookButton } from '@/components/public/site-ui'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/services' },
   title: 'Mes services · Spark',
   description: "Je construis ton dashboard et j'automatise ton acquisition et tes tâches administratives. Pour les indépendants comme pour les entreprises.",
 }

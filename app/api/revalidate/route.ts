@@ -12,6 +12,8 @@ export async function POST(request: NextRequest) {
 
   revalidatePath('/')
   revalidatePath('/interviews/[slug]', 'page')
+  revalidatePath('/blog')
   revalidatePath('/blog/[slug]', 'page')
+  revalidatePath('/sitemap.xml')
   return NextResponse.json({ revalidated: true })
 }

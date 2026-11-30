@@ -12,7 +12,7 @@ export type { SanityPost }
 const TOP = 6
 
 const kicker = (post: SanityPost) => (post.tags?.[0] ? tagLabel(post.tags[0]) : 'Article')
-const meta = (post: SanityPost) => `${readTime(post.body)} de lecture${post.publishedAt ? ` · ${formatDate(post.publishedAt)}` : ''}`
+const meta = (post: SanityPost) => `${post.readMin ?? readTime(post.body)} de lecture${post.publishedAt ? ` · ${formatDate(post.publishedAt)}` : ''}`
 const d = (ms: number) => ({ '--d': ms }) as CSSProperties
 
 function FeaturedPost({ post }: { post: SanityPost }) {
@@ -35,7 +35,7 @@ function FeaturedPost({ post }: { post: SanityPost }) {
   )
 }
 
-function PostCard({ post }: { post: SanityPost }) {
+export function PostCard({ post }: { post: SanityPost }) {
   const img = coverOf(post)
   return (
     <Link className="vcard" href={`/blog/${post.slug.current}`}>

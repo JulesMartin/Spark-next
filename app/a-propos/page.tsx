@@ -7,6 +7,7 @@ import { App, type IconName } from '@/components/public/app-icons'
 import { BookButton, SectionTitle, YOUTUBE_URL } from '@/components/public/site-ui'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/a-propos' },
   title: 'À propos · Spark',
   description: "Jules construit des dashboards qui automatisent l'acquisition et l'administratif des indépendants et des TPE.",
 }
