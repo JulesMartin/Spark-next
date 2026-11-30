@@ -46,23 +46,24 @@ Appliquer **simultanément** les deux fichiers de règles :
 
 | Fichier | Rôle | Priorité |
 |---|---|---|
-| `BLOG_PROMPT.md` | Style éditorial, ton, anti-patterns IA, format JSON de sortie | Primaire |
-| `SEO-optimization.md` | Structure SEO, mots-clés, FAQ, richesse sémantique | Secondaire |
+| `BLOG_PROMPT.md` | Voix, anti-patterns IA, format JSON de sortie | Secondaire |
+| `SEO-optimization.md` | Structure SEO, mots-clés, gras, FAQ, longueur | Primaire |
 
 ### Règles de fusion
 
 Quand les deux fichiers se contredisent, appliquer ceci :
 
-- **Style > SEO mécanique.** `BLOG_PROMPT.md` interdit le gras mécanique et les listes forcées — cette règle prime sur les instructions SEO qui demandent d'en abuser.
-- **Structure SEO dans les limites du style.** Utiliser H2/H3, listes et FAQ quand le contenu s'y prête naturellement, pas pour remplir une case.
-- **Mots-clés naturels.** Intégrer le mot-clé principal dans la première phrase, un ou deux titres H2, et la conclusion — jamais en force.
+- **`SEO-optimization.md` prime** (décision de Jules, 30/11/2026) : titres, listes, gras sur les passages importants, FAQ complète, mots-clés.
+- **`BLOG_PROMPT.md` garde la voix** : mots bannis, pas de tirets longs, pas d'introduction ni de conclusion creuse, un vrai avis.
+- **Mots-clés** : première ligne, plusieurs titres, dernier paragraphe, variantes dans le texte, sans phrase forcée. Si le mot-clé ou le plan manque, le demander à Jules si possible, sinon le choisir depuis le sujet de la vidéo.
+- **Vérité avant tout** : rien qui ne soit dans le transcript ou une source, même pour remplir la FAQ.
 
 ### Ce que l'article doit contenir
 
 - **Titre** : sentence case, mot-clé principal dedans, accrocheur sans être clickbait.
 - **Introduction** : première ligne directe avec le mot-clé, pas de "Dans cet article...".
-- **Corps** : H2/H3 logiques, 600-900 mots, exemples concrets, avis tranché.
-- **FAQ** : 3 à 5 questions courtes que quelqu'un taperait sur Google, réponses en 2-3 phrases.
+- **Corps** : H2/H3, listes, gras sur l'important, exemples concrets, conseils actionnables, avis tranché. Longueur selon le sujet.
+- **FAQ** : section complète, vraies questions que quelqu'un taperait sur Google, réponses en 2-3 phrases.
 - **CTA final** : une phrase vers la chaîne YouTube.
 - **Tags** : 4 à 6 tags pertinents, en kebab-case.
 
@@ -85,7 +86,19 @@ Retourner uniquement un objet JSON valide :
 
 ---
 
-## Étape 3 — Créer le draft dans Sanity
+## Étape 3 — Passe humanizer (obligatoire, à chaque article)
+
+Appliquer le skill **`/humanizer`** (`~/.claude/skills/humanizer/SKILL.md`, mode « embedded ») sur `title`, `excerpt` et `body`, **avant** d'envoyer à Sanity.
+
+- **Échantillon de voix** : le transcript de la vidéo. Reprendre les mots, les tournures et le rythme de Jules (pas les répétitions de l'oral ni les erreurs de sous-titres).
+- Le skill est écrit pour l'anglais : chercher les mêmes tics **en français** (« ce n'est pas X, c'est Y », phrase-chute qui répète le paragraphe, triplets forcés, entrée en scène, « véritable », « permet de »…). Garder l'orthographe et les guillemets français.
+- **Ne pas toucher** : faits, chiffres, noms, citations, liens, commandes en `code`, slug, tags.
+- **Garder ce que demande `SEO-optimization.md`** : mot-clé (première ligne, plusieurs titres, dernier paragraphe), listes, FAQ, gras sur les passages importants. Le §19 du skill (gras décoratif) ne retire que le gras sans raison. Pas de tirets longs, même si le transcript en contient.
+- **Contrôle après la passe** : aucun fait, chiffre ou lien perdu ; mot-clé toujours en place ; `excerpt` de 160 caractères au plus. Sinon, corriger avant l'étape suivante.
+
+---
+
+## Étape 4 — Créer le draft dans Sanity
 
 ```bash
 echo '<json>' | node scripts/create-sanity-post.mjs
@@ -98,7 +111,7 @@ Le script :
 
 ---
 
-## Étape 4 — Confirmer à l'utilisateur
+## Étape 5 — Confirmer à l'utilisateur
 
 Afficher :
 - Titre
@@ -126,4 +139,4 @@ L'utilisateur relit et publie manuellement depuis Sanity Studio.
 - Ne jamais publier directement — toujours `status: "draft"`.
 - Ne jamais créer un doublon de slug.
 - Ne pas inventer de faits absents du transcript.
-- Ne pas forcer une FAQ si le sujet ne s'y prête pas (mieux vaut 3 vraies questions que 5 creuses).
+- Pas de question creuse dans la FAQ : elle est toujours là, mais chaque question doit être une vraie recherche.

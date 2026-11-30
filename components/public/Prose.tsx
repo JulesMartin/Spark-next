@@ -1,16 +1,18 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 // Rendu du markdown simple des articles Sanity : titres #/##/###, listes 1. et -, paragraphes,
-// **gras**, `code` et [liens](https://…). Construit des éléments React (jamais de HTML brut).
+// **gras**, `code` et [liens](https://… ou /page-du-site). Construit des éléments React (jamais de HTML brut).
 
 function inline(s: string, k: string): ReactNode[] {
   const out: ReactNode[] = []
-  const re = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g
+  const re = /\*\*([^*]+)\*\*|`([^`]+)`|\[([^\]]+)\]\(((?:https?:\/\/|\/)[^)\s]+)\)/g
   let last = 0, i = 0, m: RegExpExecArray | null
   while ((m = re.exec(s))) {
     if (m.index > last) out.push(s.slice(last, m.index))
-    if (m[1]) out.push(<strong key={`${k}-${i++}`}>{m[1]}</strong>)
+    if (m[1]) out.push(<strong key={`${k}-${i++}`}>{inline(m[1], `${k}-${i}b`)}</strong>)
     else if (m[2]) out.push(<code key={`${k}-${i++}`}>{m[2]}</code>)
+    else if (m[4].startsWith('/')) out.push(<Link key={`${k}-${i++}`} href={m[4]}>{m[3]}</Link>)
     else out.push(<a key={`${k}-${i++}`} href={m[4]} target="_blank" rel="noopener noreferrer">{m[3]}</a>)
     last = re.lastIndex
   }

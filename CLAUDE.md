@@ -191,8 +191,9 @@ Déclenché quand l'utilisateur dit **"publie [url]"**. Voir `documentation/WORK
 **Résumé** :
 1. `WebFetch` → récupère le transcript YouTube directement (préférer `.fr`, sinon `.en`) → nettoie en texte brut
 2. Lire `documentation/BLOG_PROMPT.md` (style éditorial) ET `documentation/SEO-optimization.md` (SEO) → générer l'article en JSON `{ title, slug, excerpt, body, tags, youtubeUrl }`
-3. `echo '<json>' | node scripts/create-sanity-post.mjs` → crée le draft dans Sanity
-4. Afficher titre + slug + lien Studio prod à l'utilisateur
+3. Passe `/humanizer` obligatoire sur titre, extrait et corps (règles dans `WORKFLOW_ARTICLE.md`, étape 3)
+4. `echo '<json>' | node scripts/create-sanity-post.mjs` → crée le draft dans Sanity
+5. Afficher titre + slug + lien Studio prod à l'utilisateur
 
 ---
 

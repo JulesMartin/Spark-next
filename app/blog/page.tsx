@@ -1,25 +1,22 @@
+import type { Metadata } from 'next'
 import SiteShell from '@/components/public/SiteShell'
 import BlogContent from '@/components/public/BlogContent'
-import { sanityClient } from '@/lib/sanity/client'
-import { type SanityPost } from '@/lib/blog'
+import { getPosts } from '@/lib/posts'
 
-export const metadata = {
-  title: 'Blog · Spark',
-  description: "Des guides pour déléguer tes tâches à l'IA et les automatiser avec Claude, les agents IA et n8n.",
+const title = 'Blog IA : guides Claude, agents IA et automatisation'
+const description = "Des guides testés en vidéo pour déléguer tes tâches à l'IA : Claude, Claude Code, agents IA, montage et acquisition automatisés."
+
+export const metadata: Metadata = {
+  title: `${title} · Spark`,
+  description,
+  alternates: { canonical: '/blog' },
+  openGraph: { type: 'website', url: '/blog', title, description },
 }
 
 export const revalidate = 60
 
-async function getBlogPosts(): Promise<SanityPost[]> {
-  return sanityClient.fetch(
-    `*[_type == "post" && status == "published"] | order(publishedAt desc) {
-      _id, title, slug, excerpt, body, tags, publishedAt, coverImageUrl, youtubeUrl
-    }`
-  )
-}
-
 export default async function BlogPage() {
-  const posts = await getBlogPosts()
+  const posts = await getPosts()
 
   return (
     <SiteShell>

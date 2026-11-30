@@ -10,11 +10,12 @@ export interface SanityPost {
   publishedAt?: string
   coverImageUrl?: string
   youtubeUrl?: string
+  readMin?: string
 }
 
 export function coverOf(post: Pick<SanityPost, 'coverImageUrl' | 'youtubeUrl'>): string | null {
   if (post.coverImageUrl) return post.coverImageUrl
-  const id = post.youtubeUrl?.match(/(?:v=|youtu\.be\/)([^&?\s]+)/)?.[1]
+  const id = post.youtubeUrl?.match(/(?:v=|youtu\.be\/|shorts\/)([^&?\s]+)/)?.[1]
   return id ? `https://img.youtube.com/vi/${id}/maxresdefault.jpg` : null
 }
 
