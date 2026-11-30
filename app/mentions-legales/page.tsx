@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import SiteShell from '@/components/public/SiteShell'
 
 export const metadata: Metadata = {
-  title: 'Mentions légales — Spark',
+  title: 'Mentions légales · Spark',
   robots: { index: false },
 }
 
 export default function MentionsLegalesPage() {
   return (
-    <SiteShell>
+    <SiteShell closing={false}>
       <article className="doc legal">
         <h1 className="in0">
           Mentions légales

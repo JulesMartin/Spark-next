@@ -14,7 +14,7 @@ const COACHING_FEATURES = [
 
 const AUTOMATION_SOLO_FEATURES = [
   'Identification des tâches répétitives à automatiser',
-  'Mise en place de workflows (Claude, N8N, Make…)',
+  'Mise en place de workflows (Claude, n8n…)',
   'Connexion de tes outils : email, agenda, facturation, CRM…',
 ]
 
@@ -221,14 +221,14 @@ export default function ServicesSection() {
                     subtitle="Apprends l'automatisation IA à ton rythme"
                     features={COACHING_FEATURES}
                     cta="Réserver un appel"
-                    ctaHref="https://calendly.com/jules-api/new-meeting"
+                    ctaHref="https://cal.com/jules-martin-sccvx1/30min"
                   />
                   <ServiceCard
                     title="Automatisation"
                     subtitle="Automatise tes tâches répétitives, gagne du temps"
                     features={AUTOMATION_SOLO_FEATURES}
                     cta="Réserver un appel"
-                    ctaHref="https://calendly.com/jules-api/new-meeting"
+                    ctaHref="https://cal.com/jules-martin-sccvx1/30min"
                     light
                   />
                   <ServiceCard
@@ -236,7 +236,7 @@ export default function ServicesSection() {
                     subtitle="Obtiens un site sur-mesure, livré rapidement"
                     features={WEBSITE_SOLO_FEATURES}
                     cta="Réserver un appel"
-                    ctaHref="https://calendly.com/jules-api/new-meeting"
+                    ctaHref="https://cal.com/jules-martin-sccvx1/30min"
                   />
                 </>
               ) : (
@@ -246,7 +246,7 @@ export default function ServicesSection() {
                     subtitle="Intègre l'automatisation dans tes process"
                     features={B2B_AUTO_FEATURES}
                     cta="Réserver un appel"
-                    ctaHref="https://calendly.com/jules-api/new-meeting"
+                    ctaHref="https://cal.com/jules-martin-sccvx1/30min"
                     light
                   />
                   <ServiceCard
@@ -254,7 +254,7 @@ export default function ServicesSection() {
                     subtitle="Un site professionnel pour ton entreprise"
                     features={WEBSITE_B2B_FEATURES}
                     cta="Réserver un appel"
-                    ctaHref="https://calendly.com/jules-api/new-meeting"
+                    ctaHref="https://cal.com/jules-martin-sccvx1/30min"
                   />
                 </>
               )}

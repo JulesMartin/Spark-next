@@ -259,6 +259,14 @@ export function hasCampaignTemplate(campaign: string): boolean {
   return Object.hasOwn(CAMPAIGN_TEMPLATES, campaign) && CAMPAIGN_TEMPLATES[campaign] > 0
 }
 
+// Bascule du 30/11/2026 : tout guide « -ap » créé après le modèle 105 ouvre la pop-up Spark et arrive sur l'accueil.
+// Les guides d'avant gardent la landing Auto-Post. (n8n crée les modèles dans l'ordre, donc leur numéro ne fait que monter.)
+const LAST_AUTO_POST_LANDING_TEMPLATE = 105
+
+export function usesSparkGate(campaign: string): boolean {
+  return campaign.endsWith('-ap') && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
+}
+
 export async function sendCampaignEmail(email: string, campaign: string): Promise<boolean> {
   const templateId = CAMPAIGN_TEMPLATES[campaign]
   if (!templateId) {

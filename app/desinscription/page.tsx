@@ -5,7 +5,7 @@ import SiteShell from '@/components/public/SiteShell'
 import { verifyUnsubscribeToken } from '@/lib/unsubscribe-token'
 
 export const metadata: Metadata = {
-  title: 'Se désinscrire — Spark',
+  title: 'Se désinscrire · Spark',
   description: 'Gère tes préférences de réception des emails Spark.',
   robots: { index: false },
 }
@@ -20,13 +20,13 @@ export default async function DesinscriptionPage({
   const email = verifyUnsubscribeToken(token)
 
   return (
-    <SiteShell nav={false} back={{ href: '/', label: 'Accéder au site' }} clearing={false}>
+    <SiteShell nav={false} back={{ href: '/', label: 'Accéder au site' }} closing={false}>
       <section className="formpage" style={{ maxWidth: 600 }}>
         <span className="badge in0">Désinscription</span>
         <h1 className="in0" style={{ '--d': 100 } as CSSProperties}>Ne plus recevoir mes emails</h1>
         <p className="lead in0" style={{ '--d': 200 } as CSSProperties}>
           {email
-            ? 'Confirme ci-dessous et tu es retiré de la séquence immédiatement. Aucune justification à donner.'
+            ? 'Confirme ci-dessous et ton adresse sort de la liste immédiatement. Tu n\'as rien à justifier.'
             : 'Ce lien de désinscription est invalide ou incomplet.'}
         </p>
 

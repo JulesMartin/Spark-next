@@ -18,7 +18,7 @@ const d = (ms: number) => ({ '--d': ms }) as CSSProperties
 function FeaturedPost({ post }: { post: SanityPost }) {
   const img = coverOf(post)
   return (
-    <Link className="feature light rvb" href={`/blog/${post.slug.current}`} style={{ marginTop: 'var(--g8)' }}>
+    <Link className="feature rvb" href={`/blog/${post.slug.current}`} style={{ marginTop: 'var(--g8)' }}>
       <div className="media">
         {img && <Image src={img} alt={post.title} fill sizes="(max-width: 960px) 100vw, 52vw" />}
       </div>
@@ -27,7 +27,7 @@ function FeaturedPost({ post }: { post: SanityPost }) {
         <h3>{post.title}</h3>
         {post.excerpt && <p className="txt">{post.excerpt}</p>}
         <div className="acts">
-          <span className="btn solid big i-read">Lire l&apos;article</span>
+          <span className="btn solid">Lire l&apos;article</span>
           <span className="meta">{meta(post)}</span>
         </div>
       </div>
@@ -38,11 +38,11 @@ function FeaturedPost({ post }: { post: SanityPost }) {
 function PostCard({ post }: { post: SanityPost }) {
   const img = coverOf(post)
   return (
-    <Link className="vcard tall card" href={`/blog/${post.slug.current}`}>
-      <div className="thumb">
+    <Link className="vcard" href={`/blog/${post.slug.current}`}>
+      <div className="shell"><div className="thumb">
         {img && <Image src={img} alt={post.title} fill sizes="(max-width: 560px) 100vw, (max-width: 960px) 50vw, 33vw" />}
         <span className="kicker">{kicker(post)}</span>
-      </div>
+      </div></div>
       <h3>{post.title}</h3>
       <span className="date">{meta(post)}</span>
     </Link>
@@ -70,11 +70,10 @@ export default function BlogContent({ posts }: { posts: SanityPost[] }) {
   return (
     <>
       <section className="intro">
-        <span className="eyebrow in0" style={d(60)}>Le blog</span>
-        <h1 className="in0" style={d(140)}>Guides pratiques &amp; ressources IA</h1>
+        <h1 className="in0" style={d(140)}>Apprends à déléguer tes tâches à l&apos;IA</h1>
         <p className="lead in0" style={d(260)}>
-          Des articles concrets pour intégrer l&apos;IA dans ton activité — outils, prompts, automatisations et
-          méthodes testées au quotidien.
+          Chaque guide te montre comment utiliser Claude, les agents IA ou l&apos;automatisation dans ton activité.
+          Tu y trouves les outils, les prompts et les méthodes que je teste, donc tu peux les refaire chez toi.
         </p>
 
         <div className="pills in0" style={d(380)} role="group" aria-label="Catégories">
@@ -101,7 +100,7 @@ export default function BlogContent({ posts }: { posts: SanityPost[] }) {
 
           {rest.length > 0 && (
             <>
-              <SectionTitle num="01">Derniers articles</SectionTitle>
+              <SectionTitle>Les derniers guides.</SectionTitle>
               <div className="vgrid">
                 {rest.map((post) => <PostCard key={post._id} post={post} />)}
               </div>

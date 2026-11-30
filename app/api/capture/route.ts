@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
-import { upsertBrevoContact, sendCampaignEmail, unblockTransactionalContact } from '@/lib/brevo'
+import { upsertBrevoContact, sendCampaignEmail, hasCampaignTemplate, unblockTransactionalContact } from '@/lib/brevo'
 import { getPostHogClient } from '@/lib/posthog-server'
 import { sanitizeName, sanitizeEmail, sanitizePhone, sanitizeHandle, sanitizeCampaign } from '@/lib/sanitize'
 import { getCampaignConfig } from '@/lib/campaigns'
@@ -76,7 +76,8 @@ async function capture(request: NextRequest): Promise<NextResponse> {
     const isNewCampaign = !existing?.campaigns?.includes(campaign)
     // Une campagne avec sa propre suite de mails ne démarre pas la séquence de bienvenue.
     const ownSequence = config?.sequence ?? null
-    const willSend = !!config || isNewCampaign
+    // Chaque demande renvoie la ressource, même déjà reçue : la page promet « C'est dans ta boîte ».
+    const willSend = !!ownSequence || hasCampaignTemplate(campaign)
     // La personne redemande elle-même la ressource : on la débloque côté Brevo, sinon l'envoi
     // est jeté en silence. Un blocage vaut désinscription (souvent le lien d'un mail Brevo, que
     // Supabase ignore) : on la marque désinscrite pour que la séquence ne lui réécrive pas.
@@ -137,14 +138,15 @@ async function capture(request: NextRequest): Promise<NextResponse> {
     let emailSent = true
     if (ownSequence) {
       emailSent = await enrollAndSendResource(email, campaign, ownSequence)
-    } else if (config) {
-      // Pas de cron pour renvoyer ce guide : on le dit tout de suite, un nouvel essai le renvoie.
+    } else if (willSend) {
+      // Pas de cron pour renvoyer cette ressource : on le dit tout de suite, un nouvel essai le renvoie.
       emailSent = await sendCampaignEmail(email, campaign)
       if (!emailSent) {
         return NextResponse.json({ error: "Le mail n'a pas pu partir. Réessaie dans un instant." }, { status: 502 })
       }
-    } else if (isNewCampaign) {
-      await sendCampaignEmail(email, campaign)
+    } else {
+      emailSent = false
+      console.error(`No Brevo template configured for campaign: ${campaign}`)
     }
 
     const posthog = getPostHogClient()

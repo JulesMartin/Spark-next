@@ -40,8 +40,8 @@ export default function UnsubscribeForm({ email, token }: { email: string; token
       <div className="done" role="status">
         <h2>C&apos;est fait.</h2>
         <p>
-          <strong>{email}</strong> ne recevra plus aucun email de ma part. Merci d&apos;être passé
-          par là — la porte reste ouverte si tu changes d&apos;avis.
+          <strong>{email}</strong> ne recevra plus aucun email de ma part. Merci pour ta
+          lecture. La porte reste ouverte si tu changes d&apos;avis.
         </p>
         <div className="acts">
           <Link className="btn i-back" href="/">Retour au site</Link>

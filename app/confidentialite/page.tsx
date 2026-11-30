@@ -2,13 +2,13 @@ import type { Metadata } from 'next'
 import SiteShell from '@/components/public/SiteShell'
 
 export const metadata: Metadata = {
-  title: 'Politique de confidentialité — Spark',
+  title: 'Politique de confidentialité · Spark',
   robots: { index: false },
 }
 
 export default function ConfidentialitePage() {
   return (
-    <SiteShell>
+    <SiteShell closing={false}>
       <article className="doc legal">
         <h1 className="in0">
           Politique de confidentialité

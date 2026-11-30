@@ -1,8 +1,12 @@
 import SiteShell from '@/components/public/SiteShell'
-import SkoolSection from '@/components/public/SkoolSection'
 import BlogContent from '@/components/public/BlogContent'
 import { sanityClient } from '@/lib/sanity/client'
 import { type SanityPost } from '@/lib/blog'
+
+export const metadata = {
+  title: 'Blog · Spark',
+  description: "Des guides pour déléguer tes tâches à l'IA et les automatiser avec Claude, les agents IA et n8n.",
+}
 
 export const revalidate = 60
 
@@ -20,7 +24,6 @@ export default async function BlogPage() {
   return (
     <SiteShell>
       <BlogContent posts={posts} />
-      <SkoolSection num={posts.length > 1 ? '02' : '01'} compact />
     </SiteShell>
   )
 }

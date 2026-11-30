@@ -1,42 +1,41 @@
 import type { ReactNode } from 'react'
-import { albertSans, montserrat } from '@/app/fonts'
-import { treeSVG } from '@/lib/skool-art'
+import { albertSans } from '@/app/fonts'
 import Header from './Header'
 import Footer from './Footer'
 import SiteMotion from './SiteMotion'
+import IconStack from './IconStack'
+import { BookButton } from './site-ui'
 
-type Blob = { w: number; left?: number; right?: number; top: number; s?: boolean }
-
-const BLOBS: Blob[] = [
-  { w: 540, left: -230, top: -170, s: true },
-  { w: 580, right: -150, top: -60 },
-  { w: 440, left: -160, top: 1150, s: true },
-  { w: 520, right: -180, top: 2350 },
-  { w: 470, left: -190, top: 3700, s: true },
-  { w: 500, right: -170, top: 5000 },
-]
-
-// Arbre de la « clairière », dessiné juste avant le pied de page.
-const CLEARING = treeSVG(9, 4, { line: '#8752B8', dots: ['#8752B8', '#4B1369', '#A57CD9'], r: 7, lw: 1.1 })
-
-// Coquille commune des pages publiques : polices et couleurs de la charte, blobs, en-tête, pied de page,
-// animations. `tree` = arbre de points (dans .treebox de .hero-tree ; 'soft' = en transparence derrière le texte) ; `nav={false}` + `back` = barre simple des pages formulaires.
-export default function SiteShell({ children, tree = false, nav = true, back, clearing = true }: {
+// Coquille commune des pages publiques : une feuille blanche aux coins arrondis, puis le pied de page sombre. `nav={false}` + `back` = barre simple des pages formulaires ;
+// `closing={false}` retire l'appel final (formulaires, pages légales, articles).
+export default function SiteShell({ children, nav = true, back, closing = true }: {
   children: ReactNode
-  tree?: boolean | 'soft'
   nav?: boolean
   back?: { href: string; label: string }
-  clearing?: boolean
+  closing?: boolean
 }) {
   return (
-    <div className={`site ${montserrat.variable} ${albertSans.variable}`} id="top">
-      {BLOBS.map(({ w, s, ...pos }, i) => (
-        <i key={i} className={s ? 'blob s' : 'blob'} style={{ width: w, height: w, ...pos }} aria-hidden="true"><b /></i>
-      ))}
-      <SiteMotion tree={tree} />
-      <Header nav={nav} back={back} />
-      <main id="page">{children}</main>
-      {clearing && <div className="clearing" aria-hidden="true" dangerouslySetInnerHTML={{ __html: CLEARING }} />}
+    <div className={`site ${albertSans.variable}`} id="top">
+      <SiteMotion />
+      <div className="sheet">
+        <Header nav={nav} back={back} />
+        <main id="page">
+          {children}
+          {closing && (
+            <section className="full close">
+              <div className="stacks">
+                <IconStack side="l" names={['mail', 'people', 'claude', 'cal', 'bolt', 'notion']} />
+                <div>
+                  <h2>Délègue tes tâches.<br />Garde le plus important.</h2>
+                  <p>On regarde ensemble ton business et on délègue tes tâches à l&apos;IA.</p>
+                  <div className="acts rvb"><BookButton /></div>
+                </div>
+                <IconStack side="r" names={['bill', 'linkedin', 'openai', 'slack', 'sheets', 'phone']} />
+              </div>
+            </section>
+          )}
+        </main>
+      </div>
       <Footer />
     </div>
   )

@@ -1,61 +1,49 @@
-import Image from 'next/image'
+import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { YouTubeVideo } from '@/lib/youtube-feed'
-import { SKOOL_URL } from './site-ui'
+import { App, Logo, logoLabel, type LogoName } from './app-icons'
+import DashboardDemo from './DashboardDemo'
+import { BookButton } from './site-ui'
 
 const d = (ms: number) => ({ '--d': ms }) as CSSProperties
 
-function timeAgo(dateStr: string): string {
-  const diffMs = Date.now() - new Date(dateStr).getTime()
-  const days = Math.floor(diffMs / 86_400_000)
-  if (days === 0) return "aujourd'hui"
-  if (days === 1) return 'il y a 1 j'
-  if (days < 7) return `il y a ${days} j`
-  const weeks = Math.floor(days / 7)
-  if (weeks === 1) return 'il y a 1 sem'
-  if (weeks < 5) return `il y a ${weeks} sem`
-  const months = Math.floor(days / 30)
-  if (months === 1) return 'il y a 1 mois'
-  return `il y a ${months} mois`
+// Logos glissés dans le titre : ils écartent les mots, puis changent à tour de rôle.
+function Chip({ icons, at }: { icons: LogoName[]; at: number }) {
+  return (
+    <span className="chip" style={d(at)} aria-hidden="true">
+      {icons.map((n, k) => <App key={n} name={n} style={{ '--k': k } as CSSProperties} />)}
+    </span>
+  )
 }
 
-// Ouverture de l'accueil : texte à gauche, portrait « Dernière vidéo » à droite.
-// L'arbre de points (canvas de SiteMotion) pousse en transparence derrière le texte et éclate au scroll.
-export default function HeroSection({ featured }: { featured: YouTubeVideo | null }) {
-  return (
-    <section className="hero-home hero-tree">
-      <div className="hero-text">
-        <div className="treebox" aria-hidden="true" />
-        <h1 className="in0" style={d(80)}>Maîtrise l&apos;IA pour ton business</h1>
-        <p className="lead in0" data-avoid style={d(220)}>
-          Vidéos pratiques sur Claude, les agents IA et l&apos;automatisation — pour que tu puisses intégrer ces
-          outils dans ton activité, dès aujourd&apos;hui.
-        </p>
-        <div className="acts in0" data-avoid style={d(360)}>
-          <a className="btn solid big i-go" href={SKOOL_URL} target="_blank" rel="noopener noreferrer">
-            Rejoindre le Skool
-          </a>
-        </div>
-      </div>
+const TOOLS: LogoName[][] = [
+  ['mail', 'cal', 'notion', 'slack', 'bill'],
+  ['people', 'linkedin', 'phone', 'sheets', 'airtable'],
+]
 
-      <div className="portrait in0" data-avoid style={d(260)}>
-        <div className="portrait-frame">
-          <Image src="/jules-hero.png" alt="Jules Martin" fill priority sizes="(max-width: 960px) 92vw, 460px" />
-          <div className="cap">
-            <span className="eyebrow">Dernière vidéo</span>
-            <b>{featured?.title ?? 'Spark'}</b>
-          </div>
+export default function HeroSection() {
+  return (
+    <>
+      <section className="intro hero">
+        <h1>
+          <span className="ln in0" style={d(150)}>Divise par 10 <Chip icons={['claude', 'mail', 'notion']} at={1500} /> le temps</span>
+          <span className="ln in0" style={d(270)}>passé sur ton <Chip icons={['people', 'cal', 'linkedin']} at={1620} /> business</span>
+          <span className="ln in0" style={d(390)}>pour <Chip icons={['bolt', 'bill', 'instagram']} at={1740} /> scaler</span>
+        </h1>
+        <p className="lead in0" style={d(560)}>
+          Automatise ton acquisition et tes tâches administratives pour te concentrer sur le plus important
+        </p>
+        <div className="acts in0" style={d(680)}>
+          <BookButton hero />
+          <Link className="btn big i-go" href="/services">Voir l&apos;offre</Link>
         </div>
-        <div className="toast">
-          <i aria-hidden="true">
-            <svg width="12" height="13" viewBox="0 0 11 13" fill="#fff"><path d="M0 0l11 6.5L0 13V0z" /></svg>
-          </i>
-          <span>
-            <small>YouTube{featured?.publishedAt ? ` · ${timeAgo(featured.publishedAt)}` : ''}</small>
-            <b>Nouvel épisode en ligne</b>
-          </span>
+      </section>
+      <DashboardDemo />
+      <div className="strip">
+        <p>Se branche sur les outils que tu utilises déjà</p>
+        <div className="strip-in" data-norv>
+          {TOOLS.map((set, k) => <ul key={k}>{set.map((n) => <li key={n}><Logo name={n} />{logoLabel(n)}</li>)}</ul>)}
         </div>
       </div>
-    </section>
+    </>
   )
 }

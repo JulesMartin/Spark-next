@@ -4,8 +4,8 @@ import './globals.css'
 import './site.css'
 
 export const metadata: Metadata = {
-  title: 'Spark — Interviews & Médias',
-  description: 'Interviews et contenus éditoriaux avec les personnalités qui façonnent demain.',
+  title: 'Spark · Divise par 10 le temps passé sur ton business',
+  description: "Automatise ton acquisition et tes tâches administratives pour te concentrer sur le plus important.",
 }
 
 export default function RootLayout({

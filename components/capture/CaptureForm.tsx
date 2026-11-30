@@ -6,10 +6,9 @@ import PhoneInput from '@/components/shared/PhoneInput'
 import { DEFAULT_PHONE_COUNTRY } from '@/lib/phone-country-codes'
 import { getCampaignConfig, redirectUrl } from '@/lib/campaigns'
 
-const CALENDLY_URL = 'https://calendly.com/jules-api/new-meeting'
-
-export default function CaptureForm({ campaign }: { campaign: string }) {
-  const config = getCampaignConfig(campaign)
+export default function CaptureForm({ campaign, onDone }: { campaign: string; onDone?: () => void }) {
+  // `onDone` = formulaire dans la pop-up Spark : jamais la page ni la redirection Auto-Post.
+  const config = onDone ? null : getCampaignConfig(campaign)
   const [firstName, setFirstName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
@@ -52,6 +51,7 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
         })
         setStatus('success')
         if (config) window.location.assign(redirectUrl(config, data.emailSent !== false))
+        else onDone?.()
       }
     } catch {
       setErrorMsg('Une erreur est survenue. Réessaie.')
@@ -77,23 +77,6 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
       >
         C&apos;est noté, on continue…
       </p>
-    )
-  }
-
-  if (status === 'success') {
-    return (
-      <div className="done" role="status">
-        <h2>C&apos;est dans ta boîte.</h2>
-        <p>Vérifie tes mails — c&apos;est probablement dans ton onglet spam ou promotion.</p>
-        <p>
-          Si tu souhaites faire un <strong>audit gratuit</strong> de ton business ou te{' '}
-          <strong>former</strong> à vendre des <strong>automatisations</strong> et{' '}
-          <strong>sites web</strong>, tu peux réserver un appel avec moi.
-        </p>
-        <div className="acts">
-          <a className="btn solid big i-cal" href={CALENDLY_URL} target="_blank" rel="noopener noreferrer">Réserver un appel</a>
-        </div>
-      </div>
     )
   }
 
@@ -191,8 +174,8 @@ export default function CaptureForm({ campaign }: { campaign: string }) {
         </span>
       </label>
 
-      <button type="submit" className="go" disabled={status === 'loading'}>
-        {status === 'loading' ? 'Envoi…' : 'Recevoir gratuitement'}
+      <button type="submit" className="go" disabled={status === 'loading' || status === 'success'}>
+        {status === 'loading' || status === 'success' ? 'Envoi…' : 'Recevoir gratuitement'}
       </button>
 
       {status === 'error' && <p className="err">{errorMsg}</p>}

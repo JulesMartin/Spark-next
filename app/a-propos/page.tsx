@@ -1,29 +1,24 @@
+import type { Metadata } from 'next'
 import Image from 'next/image'
 import type { CSSProperties } from 'react'
 import SiteShell from '@/components/public/SiteShell'
-import SkoolSection from '@/components/public/SkoolSection'
-import { Deco, SectionTitle, YOUTUBE_URL } from '@/components/public/site-ui'
-import { LIGHT, SHAPES, decoSVG } from '@/lib/skool-art'
+import { Quote } from '@/components/public/HomeSections'
+import { App, type IconName } from '@/components/public/app-icons'
+import { BookButton, SectionTitle, YOUTUBE_URL } from '@/components/public/site-ui'
+
+export const metadata: Metadata = {
+  title: 'À propos · Spark',
+  description: "Jules construit des dashboards qui automatisent l'acquisition et l'administratif des indépendants et des TPE.",
+}
 
 export const revalidate = 60
 
-const PRINCIPLES = [
-  {
-    title: 'Du contenu pratique avant tout',
-    body: "Chaque vidéo montre comment utiliser un outil concret dans un contexte réel. Pas de théorie sans application.",
-  },
-  {
-    title: 'Les vraies avancées, testées',
-    body: "Je teste les dernières sorties — Claude, Hermes Agent, les nouveaux modèles — avant d'en parler.",
-  },
-  {
-    title: 'Orienté résultats business',
-    body: "L'IA ne sert que si elle génère des gains concrets. Mon contenu est calibré pour les professionnels et indépendants, pas pour les chercheurs.",
-  },
+const PRINCIPLES: { icon: IconName; title: string; body: string }[] = [
+  { icon: 'claude', title: "Je montre l'outil en marche", body: "Chaque vidéo prend un outil et l'utilise dans une activité. Tu vois les étapes, donc tu peux les refaire." },
+  { icon: 'openai', title: "Je teste avant d'en parler", body: "Claude, Hermes Agent, les nouveaux modèles : j'essaie chaque sortie, puis j'en parle." },
+  { icon: 'cal', title: 'Je pars de ta journée', body: "L'IA sert quand elle te rend du temps ou t'amène des clients. Je travaille pour les professionnels et les indépendants." },
 ]
 
-// Panneau de la citation : un arbre à une seule branche, comme tout premier panneau lavande.
-const DECO_QUOTE = decoSVG(SHAPES.one, LIGHT, 12)
 const d = (ms: number) => ({ '--d': ms }) as CSSProperties
 
 export default function AProposPage() {
@@ -31,45 +26,27 @@ export default function AProposPage() {
     <SiteShell>
       <section className="about">
         <div>
-          <span className="eyebrow in0" style={d(60)}>À propos de Jules-API</span>
-          <h1 className="in0" style={d(140)}>Créateur de contenu IA pour les professionnels</h1>
+          <h1 className="in0" style={d(140)}>Je te rends du temps pour scaler</h1>
           <p className="lead in0" style={d(260)}>
-            Je crée du contenu éducatif sur l&apos;intelligence artificielle — Claude, les agents IA,
-            l&apos;automatisation — pour aider les TPE et professionnels à intégrer ces outils dans leur activité.
+            Je m&apos;appelle Jules. Je construis des dashboards qui automatisent l&apos;acquisition et les tâches administratives
+            des indépendants et des TPE. Et je montre en vidéo ce que je teste.
           </p>
           <div className="acts in0" style={d(380)}>
-            <a className="btn solid big i-play" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">
-              Voir la chaîne YouTube
-            </a>
+            <BookButton hero />
+            <a className="btn big i-ext" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">Voir la chaîne YouTube</a>
           </div>
         </div>
-
         <div className="portrait in0" style={d(300)}>
-          <div className="portrait-frame">
-            <Image src="/jules-hero.png" alt="Jules-API" fill priority sizes="(max-width: 960px) 92vw, 44vw" />
-          </div>
+          <Image src="/jules-hero.png" alt="Jules" fill priority sizes="(max-width: 1020px) 92vw, 44vw" />
         </div>
       </section>
 
-      <SectionTitle num="01" eyebrow="Mon approche">Trois principes, dans chaque vidéo</SectionTitle>
-      <ul className="lines">
-        {PRINCIPLES.map(({ title, body }) => (
-          <li key={title}>
-            <h3 className="dot-title">{title}</h3>
-            <p>{body}</p>
-          </li>
-        ))}
-      </ul>
-
-      <div className="panel quote card">
-        <Deco html={DECO_QUOTE} />
-        <blockquote>
-          «&nbsp;L&apos;IA n&apos;est pas réservée aux grandes entreprises. Avec les bons outils, un professionnel
-          solo peut se doter de la puissance d&apos;une équipe entière.&nbsp;»
-        </blockquote>
+      <SectionTitle>Trois principes guident mon travail.</SectionTitle>
+      <div className="stories flat">
+        {PRINCIPLES.map((p) => <div className="story" key={p.title}><App name={p.icon} /><div><h3>{p.title}</h3><p>{p.body}</p></div></div>)}
       </div>
 
-      <SkoolSection num="02" compact />
+      <section className="full grey"><div className="wrap" style={{ marginTop: 'calc(-1 * var(--g16))' }}><Quote /></div></section>
     </SiteShell>
   )
 }

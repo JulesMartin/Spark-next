@@ -1,18 +1,19 @@
 import type { Metadata } from 'next'
 import CaptureForm from '@/components/capture/CaptureForm'
+import CaptureGate from '@/components/capture/CaptureGate'
+import HomeContent from '@/components/public/HomeContent'
 import SiteShell from '@/components/public/SiteShell'
-import type { CSSProperties } from 'react'
 import { notFound, redirect } from 'next/navigation'
 import { getCampaignConfig, isAutoPostGuide } from '@/lib/campaigns'
-import { hasCampaignTemplate } from '@/lib/brevo'
+import { hasCampaignTemplate, usesSparkGate } from '@/lib/brevo'
 
 type Props = { searchParams: Promise<{ c?: string; classic?: string }> }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { c } = await searchParams
-  const config = getCampaignConfig(c)
+  const config = c && usesSparkGate(c) ? null : getCampaignConfig(c)
   return {
-    title: config ? `${config.title} — ${config.brand}` : 'Ressource gratuite — Spark',
+    title: config ? `${config.title} — ${config.brand}` : 'Ressource gratuite · Spark',
     description: config?.lead ?? (config ? config.title : 'Reçois ta ressource gratuite directement dans ta boîte mail.'),
     robots: { index: false },
   }
@@ -21,11 +22,11 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function CapturePage({ searchParams }: Props) {
   const params = await searchParams
   const campaign = params.c ?? 'default'
-  const config = getCampaignConfig(campaign)
+  const config = usesSparkGate(campaign) ? null : getCampaignConfig(campaign)
   // Une page Auto-Post sans mail à envoyer n'existe pas (site pas encore redéployé, modèle absent, adresse inventée).
   if (config && !hasCampaignTemplate(campaign)) notFound()
 
-  // Les guides Auto-Post s'ouvrent en pop-up par-dessus la landing (moins de visiteurs perdus entre les deux sites).
+  // Les guides Auto-Post d'avant la bascule (`usesSparkGate`) s'ouvrent en pop-up par-dessus la landing (moins de visiteurs perdus entre les deux sites).
   // `?classic=1` garde cette page ; CAPTURE_POPUP=0 la remet pour tout le monde.
   if (config && isAutoPostGuide(campaign) && params.classic !== '1' && process.env.CAPTURE_POPUP !== '0') {
     redirect(
@@ -80,21 +81,11 @@ export default async function CapturePage({ searchParams }: Props) {
     )
   }
 
+  // Toute ressource Spark, et tout guide Auto-Post créé depuis la bascule : pop-up par-dessus l'accueil, qui reste la page d'arrivée une fois le formulaire envoyé.
   return (
-    <SiteShell nav={false} back={{ href: '/', label: 'Accéder au site' }} clearing={false} tree="soft">
-      {/* L'arbre de points pousse en transparence derrière le titre ; son pied se cache derrière le formulaire. */}
-      <section className="formpage hero-tree" style={{ maxWidth: 600 }}>
-        <div className="treebox" aria-hidden="true" />
-        <h1 className="in0" style={{ '--d': 100 } as CSSProperties}>Reçois ta ressource dans ta boîte mail</h1>
-        <p className="lead in0" data-avoid style={{ '--d': 200 } as CSSProperties}>
-          Pense bien à regarder dans l&apos;onglet <strong>Promotions</strong>, <strong>Spam</strong> ou{' '}
-          <strong>Courrier indésirable</strong> pour trouver le mail.
-        </p>
-
-        <div className="formcard in0" data-avoid data-tree-foot style={{ '--d': 320 } as CSSProperties}>
-          <CaptureForm campaign={campaign} />
-        </div>
-      </section>
+    <SiteShell>
+      <CaptureGate campaign={campaign} />
+      <HomeContent />
     </SiteShell>
   )
 }
