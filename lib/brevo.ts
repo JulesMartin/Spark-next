@@ -25,13 +25,10 @@ function getApiKey() {
 // Map campaign slug → Brevo template ID
 // Add one line here for each new campaign
 const CAMPAIGN_TEMPLATES: Record<string, number> = {
-  'autocad-avec-claude-du-plan-vide-au-brouillon-2-ap': 108,
-  'les-5-connecteurs-qui-debloquent-claude-2-ap': 107,
-  'opus-en-conseiller-2-ap': 106,
   'motion-design-avec-claude-fini-l-effet-powerpoi-ap': 105,
-  'les-5-connecteurs-qui-debloquent-claude-ap': 104,
-  'autocad-avec-claude-du-plan-vide-au-brouillon-ap': 103,
-  'opus-en-conseiller-ap': 99,
+  'les-5-connecteurs-qui-debloquent-claude-ap': 107,
+  'autocad-avec-claude-du-plan-vide-au-brouillon-ap': 108,
+  'opus-en-conseiller-ap': 106,
   'le-site-deja-pret-ap': 98,
   'l-accroche-qui-retient-l-appel-qui-convertit-ap': 97,
   'le-reel-aux-18-effets-prompt-par-prompt-ap': 96,
@@ -265,9 +262,15 @@ export function hasCampaignTemplate(campaign: string): boolean {
 // Bascule du 30/11/2026 : tout guide « -ap » créé après le modèle 105 ouvre la pop-up Spark et arrive sur l'accueil.
 // Les guides d'avant gardent la landing Auto-Post. (n8n crée les modèles dans l'ordre, donc leur numéro ne fait que monter.)
 const LAST_AUTO_POST_LANDING_TEMPLATE = 105
+// Guides d'avant la bascule dont le PDF (donc le modèle) a été refait le 30/11 : leur page ne change pas.
+const KEPT_ON_LANDING = new Set([
+  'opus-en-conseiller-ap',
+  'les-5-connecteurs-qui-debloquent-claude-ap',
+  'autocad-avec-claude-du-plan-vide-au-brouillon-ap',
+])
 
 export function usesSparkGate(campaign: string): boolean {
-  return campaign.endsWith('-ap') && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
+  return campaign.endsWith('-ap') && !KEPT_ON_LANDING.has(campaign) && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
 }
 
 export async function sendCampaignEmail(email: string, campaign: string): Promise<boolean> {
