@@ -13,14 +13,13 @@ const NAV_LINKS = [
   { href: '/a-propos', label: 'À propos' },
 ]
 
-// En-tête : marque et onglets à gauche, réseaux à droite. Le bouton noir n'apparaît qu'une fois
-// celui de l'ouverture ([data-hero-cta]) sorti de l'écran. Sans `nav`, simple barre « marque + retour ».
+// En-tête : marque et onglets à gauche, réseaux et bouton « Réserver un appel » (toujours affiché) à droite.
+// Sans `nav`, simple barre « marque + retour ».
 export default function Header({ nav = true, back }: { nav?: boolean; back?: { href: string; label: string } }) {
   const pathname = usePathname()
   const [hidden, setHidden] = useState(false)
-  const [cta, setCta] = useState(false)
 
-  // Sur téléphone, la barre se range quand on descend et revient quand on remonte (voir .mast.hide).
+  // Sur téléphone, les onglets se rangent quand on descend et reviennent quand on remonte (voir .mast.hide).
   useEffect(() => {
     let last = scrollY
     const on = () => {
@@ -34,14 +33,6 @@ export default function Header({ nav = true, back }: { nav?: boolean; back?: { h
     addEventListener('scroll', on, { passive: true })
     return () => removeEventListener('scroll', on)
   }, [])
-
-  useEffect(() => {
-    const el = document.querySelector('[data-hero-cta]')
-    const io = new IntersectionObserver(([e]) => setCta(!e.isIntersecting), { rootMargin: '-90px 0px 0px 0px' })
-    if (el) io.observe(el)
-    const t = el ? 0 : window.setTimeout(() => setCta(true), 700)
-    return () => { io.disconnect(); clearTimeout(t) }
-  }, [pathname])
 
   return (
     <header className={hidden ? 'mast hide' : 'mast'}>
@@ -63,7 +54,7 @@ export default function Header({ nav = true, back }: { nav?: boolean; back?: { h
               <a className="ic" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="YouTube">{SocialIcon.youtube(23)}</a>
               <a className="ic" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram">{SocialIcon.instagram(21)}</a>
               <a className="ic" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label="TikTok">{SocialIcon.tiktok(20)}</a>
-              <div className={cta ? 'cta on' : 'cta'}><span><BookButton className="btn solid sm" /></span></div>
+              <BookButton className="btn solid sm" />
             </>
           )}
           {back && <Link className="btn sm i-back" href={back.href}>{back.label}</Link>}

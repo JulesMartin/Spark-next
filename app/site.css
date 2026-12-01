@@ -49,9 +49,6 @@ body:has(.site) { background: #141414; color: #111; overflow: visible }
 .site .nav a[aria-current=page] { box-shadow:0 1.5px 0 var(--ink) }
 .site .mast-r { margin-left:auto; display:flex; align-items:center; gap:18px }
 .site .mast-r .ic { display:flex; transition:opacity .25s } .site .mast-r .ic:hover { opacity:.5 }
-.site .mast .cta { display:grid; grid-template-columns:0fr; opacity:0; filter:blur(8px); margin-left:-18px; visibility:hidden; transition:grid-template-columns .6s var(--ease),opacity .45s,filter .45s,margin .6s var(--ease),visibility 0s .6s }
-.site .mast .cta > span { overflow:hidden; min-width:0; border-radius:999px }
-.site .mast .cta.on { grid-template-columns:1fr; opacity:1; filter:none; margin-left:0; visibility:visible; transition-delay:0s }
 
 /* ═══ BOUTONS ═══ */
 .site .btn { display:inline-flex; align-items:center; justify-content:center; gap:9px; padding:13px 18px; border:0; border-radius:999px; background:var(--g100); color:var(--ink); text-decoration:none; font:500 16px/1.1 var(--fb); letter-spacing:-.01em; cursor:pointer; white-space:nowrap; transition:background-color .3s,color .3s,transform .4s var(--ease) }
@@ -272,9 +269,11 @@ body:has(.site) { background: #141414; color: #111; overflow: visible }
 
 /* ═══ POP-UP DE CAPTURE (/capture) ═══ */
 html:has(.gate:not(.out)), body:has(.gate:not(.out)) { overflow:hidden!important; overscroll-behavior:none }
-.site .gate { position:fixed; inset:0; z-index:100; display:grid; overflow-y:auto; overscroll-behavior:contain; padding:clamp(12px,3vh,40px) 14px; background:rgba(12,12,12,.62); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); animation:gate-in .6s var(--ease) both; transition:opacity .5s var(--ease) }
+/* Safari iPhone ignore overflow:hidden sur la page : seul un body fixe empêche vraiment de scroller derrière */
+body:has(.gate:not(.out)) { position:fixed; inset:0; width:100% }
+.site .gate { position:fixed; inset:0; z-index:100; display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden auto; overscroll-behavior:contain; padding:clamp(12px,3vh,40px) 14px; background:rgba(12,12,12,.62); -webkit-backdrop-filter:blur(7px); backdrop-filter:blur(7px); animation:gate-in .6s var(--ease) both; transition:opacity .5s var(--ease) }
 @keyframes gate-in { from { opacity:0 } }
-.site .gate-card { position:relative; isolation:isolate; margin:auto; width:min(100%,580px); border-radius:34px; background:#f1efed; box-shadow:0 50px 120px -30px rgba(0,0,0,.7); animation:gate-pop .9s .12s var(--ease) both; transition:transform .55s var(--ease),filter .5s }
+.site .gate-card { position:relative; isolation:isolate; margin:auto; width:min(100%,580px); border-radius:34px; background:#f1efed; box-shadow:0 50px 120px -30px rgba(0,0,0,.7); animation:gate-pop .9s .12s var(--ease) backwards; transition:transform .55s var(--ease),filter .5s }
 @keyframes gate-pop { from { opacity:0; filter:blur(14px); transform:translateY(34px) scale(.95) } }
 .site .gate.out { opacity:0; pointer-events:none } .site .gate.out .gate-card { transform:translateY(-30px) scale(.97); filter:blur(10px) }
 .site .gate-bg { position:absolute; inset:0; z-index:-1; border-radius:inherit; overflow:hidden; background:linear-gradient(180deg,#efebe7,#f3f2f1 45%,#e8ebf0) }
@@ -288,8 +287,8 @@ html:has(.gate:not(.out)), body:has(.gate:not(.out)) { overflow:hidden!important
 .site .gate-form { margin:0 clamp(8px,1.6vw,14px) clamp(8px,1.6vw,14px); padding:clamp(18px,3.4vw,30px); border-radius:24px; background:rgba(255,255,255,.93) }
 @media (max-width:620px) { .site .gate-card { border-radius:28px } .site .gate-form .fm { gap:11px } .site .gate-form .fm .row { flex-direction:row; gap:8px } .site .gate-form .fm .go { padding:16px } .site .gate-ic { scale:.72 } .site .gate-top { padding-top:40px } .site .gate-ic:nth-of-type(1) { left:1%!important; top:-16px!important } .site .gate-ic:nth-of-type(2) { left:auto!important; right:2%; top:-14px!important } }
 
-/* bandeau d'arrivée, en haut de l'accueil */
-.site .inbox { position:relative; display:flex; align-items:center; gap:18px; margin-top:12px; padding:18px 22px; border-radius:24px; background:linear-gradient(100deg,#e04a14,#dd2a68 48%,#3a5cf0); background-size:180% 100%; color:#fff; box-shadow:0 22px 50px -24px rgba(255,92,147,.9); animation:inbox-in 1s .15s var(--spring) both,inbox-shift 7s ease-in-out 1s infinite alternate }
+/* bandeau d'arrivée, en haut de l'accueil. `backwards` et pas `both` : sinon filter:blur(0px) reste posé et Safari affiche le texte flou */
+.site .inbox { position:relative; display:flex; align-items:center; gap:18px; margin-top:12px; padding:18px 22px; border-radius:24px; background:linear-gradient(100deg,#e04a14,#dd2a68 48%,#3a5cf0); background-size:180% 100%; color:#fff; box-shadow:0 22px 50px -24px rgba(255,92,147,.9); animation:inbox-in 1s .15s var(--spring) backwards,inbox-shift 7s ease-in-out 1s infinite alternate }
 @keyframes inbox-in { from { opacity:0; filter:blur(10px); transform:translateY(-40px) scale(.96) } }
 @keyframes inbox-shift { to { background-position:100% 0 } }
 .site .inbox .app { font-size:52px; animation:inbox-ring 1.4s 1s var(--ease) 2 } @keyframes inbox-ring { 0%,100% { transform:none } 25% { transform:rotate(-11deg) scale(1.08) } 55% { transform:rotate(9deg) } }
@@ -317,13 +316,21 @@ html:has(.gate:not(.out)), body:has(.gate:not(.out)) { overflow:hidden!important
 }
 @media (max-width:860px) {
   .site { --corner:22px; --strip:6px }
-  .site .mast.hide { transform:translateY(calc(-100% - var(--strip))) } .site .mast-in { flex-wrap:wrap; gap:0 20px; padding:12px 0 8px; min-height:0 } .site .brand { min-height:42px } .site .nav { order:3; width:100%; justify-content:space-between; gap:10px } .site .nav a { font-size:15px } .site .mast-r { gap:14px }
-  .site .dash-bar { grid-template-columns:1fr auto } .site .dash-q, .site .dash-r > span { display:none!important } .site .dash-tabs { gap:14px } .site .icons li:first-child span { left:0; transform:none!important } .site .dash-cols { grid-template-columns:1fr 1fr } .site .dash-cards { grid-template-columns:1fr } .site .dash-cards > div:nth-child(n+2) { display:none } .site .dash-cards > div { height:310px } .site .dash-f { gap:14px; font-size:13px } .site .dash-f span { display:none }
+  /* en descendant, seule la rangée d'onglets se range (découpée, donc sans changer la hauteur de la page) : « Réserver un appel » reste en haut */
+  .site .mast { clip-path:inset(calc(-1*var(--strip)) 0 0 0); transition:clip-path .5s var(--ease),transform .5s var(--ease) }
+  .site .mast.hide:has(.nav):not(:has(.nav :focus-visible)) { clip-path:inset(calc(-1*var(--strip)) 0 37px 0) }
+  .site .mast.hide:not(:has(.nav)) { transform:translateY(calc(-100% - var(--strip))) }
+  .site .mast { background:#fff; -webkit-backdrop-filter:none; backdrop-filter:none } .site .mast-in { display:grid; grid-template-columns:auto minmax(0,1fr); gap:0 20px; padding:12px 0 8px; min-height:0 } .site .brand { min-height:42px } .site .nav { order:3; grid-column:1/-1; justify-content:space-between; gap:10px } .site .nav a { font-size:15px } .site .mast-r { gap:14px }
+  .site .dash-bar { grid-template-columns:1fr auto } .site .dash-q, .site .dash-r > span { display:none!important } .site .dash-tabs { gap:14px } .site .icons li:first-child span { left:0; transform:none!important } .site .dash-cols { display:none } .site .dash-f { padding-top:10px } .site .dash-cards { grid-template-columns:1fr } .site .dash-cards > div:nth-child(n+2) { display:none } .site .dash-cards > div { height:310px } .site .dash-f { gap:14px; font-size:13px } .site .dash-f span { display:none }
   .site .socials { grid-template-columns:1fr; gap:10px } .site .socials a { padding:20px 24px }
 }
 @media (max-width:620px) {
-  .site .hero h1 { font-size:clamp(27px,8.5vw,44px) } .site .bento, .site .vgrid { grid-template-columns:1fr } .site .bento > * { height:330px } .site .stacks { grid-template-columns:1fr } .site .stack { display:none } .site .fm .row { flex-direction:column } .site .end-grid { grid-template-columns:1fr 1fr } .site .panel { aspect-ratio:auto; height:500px } .site .results .tagm { display:none } .site .mast .cta .btn { padding:11px 13px; font-size:14.5px } .site .mast-r { gap:11px } .site .btn { font-size:15.5px } .site .bento.txt > * { min-height:0; padding:26px } .site .bento.txt .viz { margin:-26px -26px 22px; padding:26px 26px 0 }
+  .site .ask { align-items:flex-start; min-height:2.3em } .site .ask svg { margin-top:.1em }
+  .site .hero h1 { font-size:clamp(27px,8.5vw,44px) } .site .bento, .site .vgrid { grid-template-columns:1fr } .site .bento > * { height:330px } .site .stacks { grid-template-columns:1fr } .site .stack { display:none } .site .fm .row { flex-direction:column } .site .end-grid { grid-template-columns:1fr 1fr } .site .panel { aspect-ratio:auto; height:500px } .site .results .tagm { display:none } .site .mast .btn.solid { padding:11px 13px; font-size:14.5px } .site .mast-r { gap:11px } .site .btn { font-size:15.5px } .site .bento.txt > * { min-height:0; padding:26px } .site .bento.txt .viz { margin:-26px -26px 22px; padding:26px 26px 0 }
 }
+/* petits écrans : la marque, les réseaux et le bouton tiennent sur une ligne ; les plus étroits gardent le bouton, les réseaux restent plus bas dans la page */
+@media (max-width:400px) { .site .mast-in { column-gap:10px } .site .mast-r { gap:9px } .site .mast .btn.solid { padding-inline:12px; font-size:14px } }
+@media (max-width:365px) { .site .mast-r .ic { display:none } }
 @media (prefers-reduced-motion:reduce) {
   .site *, .site *::before, .site *::after { animation:none!important; transition:none!important } .site .rv, .site .mrow, .site .slot { opacity:1!important; filter:none!important; transform:none!important } .site .chip .app:first-child { opacity:1 } .site .flip > :first-child, .site .strip ul:last-child { opacity:0 } html:has(.site) { scroll-behavior:auto }
 }

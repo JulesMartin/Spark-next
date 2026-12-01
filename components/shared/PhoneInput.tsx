@@ -26,14 +26,23 @@ export default function PhoneInput({
   const wrapperRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    function handleClickOutside(e: MouseEvent) {
+    if (!open) return
+    function handlePointerOutside(e: PointerEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) {
         setOpen(false)
       }
     }
-    document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    // pointerdown et pas mousedown : Safari iPhone n'envoie pas mousedown quand on touche un texte ou un fond
+    document.addEventListener('pointerdown', handlePointerOutside, true)
+    document.addEventListener('keydown', handleKey)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerOutside, true)
+      document.removeEventListener('keydown', handleKey)
+    }
+  }, [open])
 
   const isBrutalist = variant === 'brutalist'
   // 'violet' : charte du site (pages .site) : champ gris clair, coins 12 px, indicatif sur fond blanc
@@ -81,7 +90,8 @@ export default function PhoneInput({
             background: isBrutalist ? '#FCFCD0' : isViolet ? '#fff' : dark ? 'rgba(255,255,255,.1)' : '#F2F1EC',
             margin: '6px 0',
             padding: '6px 4px 6px 6px',
-            fontSize: 14,
+            // sous 16 px, Safari iPhone zoome la page quand on touche le champ
+            fontSize: isViolet ? 16 : 14,
             fontWeight: 700,
             color: textColor,
             cursor: 'text',

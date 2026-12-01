@@ -33,7 +33,7 @@ export default function HeroSection() {
           Automatise ton acquisition et tes tâches administratives pour te concentrer sur le plus important
         </p>
         <div className="acts in0" style={d(680)}>
-          <BookButton hero />
+          <BookButton />
           <Link className="btn big i-go" href="/services">Voir l&apos;offre</Link>
         </div>
       </section>

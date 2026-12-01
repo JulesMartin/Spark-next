@@ -17,8 +17,8 @@ export function Emblem({ size = 22 }: { size?: number }) {
   )
 }
 
-export function BookButton({ className = 'btn solid big', hero = false }: { className?: string; hero?: boolean }) {
-  return <a className={className} href={BOOKING_URL} target="_blank" rel="noopener noreferrer" data-hero-cta={hero || undefined}>Réserver un appel</a>
+export function BookButton({ className = 'btn solid big' }: { className?: string }) {
+  return <a className={className} href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Réserver un appel</a>
 }
 
 // Ouverture de section : titre à gauche (ou centré avec `mid`), action facultative.

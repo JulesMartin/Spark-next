@@ -23,7 +23,7 @@ export default function ServicesPage() {
           Donc tu te concentres sur le plus important.
         </p>
         <div className="acts in0" style={d(440)}>
-          <BookButton hero />
+          <BookButton />
         </div>
       </section>
 

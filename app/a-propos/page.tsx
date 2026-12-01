@@ -33,7 +33,7 @@ export default function AProposPage() {
             des indépendants et des TPE. Et je montre en vidéo ce que je teste.
           </p>
           <div className="acts in0" style={d(380)}>
-            <BookButton hero />
+            <BookButton />
             <a className="btn big i-ext" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer">Voir la chaîne YouTube</a>
           </div>
         </div>

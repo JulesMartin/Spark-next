@@ -248,7 +248,7 @@ components/public/
   SiteShell.tsx        ← coquille de page (voir Design system)
   SiteMotion.tsx       ← animations (client)
   site-ui.tsx          ← petits éléments communs
-  Header.tsx           ← marque Spark (emblème) + 4 liens en pastilles (Accueil / Mes services / Blog / À propos), sans bouton CTA
+  Header.tsx           ← marque Spark (emblème) + 4 liens en pastilles (Accueil / Mes services / Blog / À propos), réseaux et bouton « Réserver un appel » toujours affiché (sur mobile, seuls les onglets se rangent quand on descend)
   HeroSection.tsx      ← ouverture de l'accueil : texte à gauche (titre, texte, bouton « Rejoindre le Skool »), portrait « Dernière vidéo » + notification à droite, arbre de points en transparence derrière le texte
   SocialLinks.tsx      ← Instagram / TikTok / YouTube
   SkoolSection.tsx     ← communauté Claude to Client (`compact` = panneau seul)

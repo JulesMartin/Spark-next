@@ -9,7 +9,7 @@ const FLOAT: { name: IconName; x: string; y: string; s: number; r: number }[] = 
   { name: 'claude', x: '88%', y: '26px', s: 46, r: 11 },
 ]
 
-// Pop-up de capture posée sur l'accueil : pas de fermeture, page du dessous figée (scroll bloqué en CSS par
+// Pop-up de capture posée sur l'accueil : pas de fermeture, page du dessous figée (body fixe en CSS par
 // `html:has(.gate)`, reste de la page inerte). Formulaire envoyé : elle s'efface, l'adresse devient « / »
 // et le bandeau « C'est dans ta boîte » s'ouvre en haut de l'accueil.
 export default function CaptureGate({ campaign }: { campaign: string }) {
