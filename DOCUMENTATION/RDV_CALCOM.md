@@ -16,11 +16,12 @@ Mis en place le 02/12/2026 (branche `rdv-calcom`).
 | Confirmation (« réponds OK ») | à la réservation |
 | Rappel 24 h | seulement si le RDV est dans plus de 26 h |
 | Rappel 1 h | seulement si le RDV est dans plus de 1 h 15 |
-| On s'est ratés | quand Jules marque la personne absente dans cal.com |
+| On s'est ratés | quand Jules marque la personne absente dans cal.com (une fois, à l'adresse notée à la réservation) |
 
 - Le statut de chaque RDV est noté dans la table n8n « RDV cal.com » et relu avant chaque rappel : annulé ou déplacé = pas de rappel. Un message reçu deux fois est ignoré.
 - Expéditeur `contact@jules-api.com`, réponses sur `contact@jules-api.xyz` : **jules-api.com n'a pas de boîte de réception** (aucun MX), une réponse envoyée là se perd.
-- L'adresse du webhook n8n contient une partie aléatoire qui sert de protection : ne pas la publier.
+- L'adresse du webhook n8n contient une partie aléatoire qui sert de protection : ne pas la publier. La signature de cal.com (`X-Cal-Signature-256`) n'est pas encore vérifiée.
+- Dans les e-mails, seuls les liens de visio Google Meet et cal.com sont acceptés.
 
 ## PostHog (projet 317893)
 
