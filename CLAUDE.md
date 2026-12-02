@@ -260,7 +260,7 @@ components/public/
   Prose.tsx            ← rendu du markdown des articles (##, ###, listes, **gras**, liens)
   ServicesOffers.tsx   ← les 3 offres de /services
   Footer.tsx           ← pied de page violet foncé (marque, Explorer, Spark, signature)
-  ServicesSection.tsx, GuestCTA.tsx, GuestForm.tsx, ParallaxBackground.tsx ← anciens, non utilisés (sauf /services-old)
+  GuestCTA.tsx, GuestForm.tsx, ParallaxBackground.tsx ← anciens, non utilisés
 components/capture/
   CaptureForm.tsx      ← formulaire générique pages capture (honeypot inclus)
 components/dashboard/

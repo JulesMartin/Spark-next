@@ -17,7 +17,7 @@ export default function Footer() {
         <div className="end-grid">
           <div className="end-b">
             <Link className="end-brand" href="/"><Emblem size={24} />Spark</Link>
-            <p className="end-about">J&apos;automatise ton acquisition et tes tâches administratives. Et je montre comment en vidéo.</p>
+            <p className="end-about">Je construis des tableaux de bord et j&apos;automatise les tâches répétitives. Et je montre comment en vidéo.</p>
           </div>
           {COLS.map(({ heading, links }) => (
             <div key={heading}>

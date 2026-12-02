@@ -10,7 +10,7 @@ const STEPS: { icon?: LogoName; label: string; text: string }[] = [
   { icon: 'people', label: 'HubSpot', text: 'Création de la fiche client…' },
   { icon: 'mail', label: 'Gmail', text: 'Rédaction de la réponse…' },
   { icon: 'cal', label: 'Google Agenda', text: 'Recherche d’un créneau…' },
-  { label: 'Dashboard', text: 'Tout est dans ton dashboard.' },
+  { label: 'Dashboard', text: 'Tout est dans votre tableau de bord.' },
 ]
 const LAST = STEPS.length - 1
 
@@ -35,8 +35,8 @@ export default function AutomationDemo({ offer = true }: { offer?: boolean }) {
   return (
     <section className="split" ref={ref}>
       <div>
-        <h2 className="h2">L&apos;IA prend tes tâches.<br />Tu gardes les décisions.</h2>
-        <div className="acts rvb">{offer && <Link className="btn" href="/services">Voir l&apos;offre</Link>}<small>Les automatisations tournent en fond avec Claude et n8n.</small></div>
+        <h2 className="h2">L&apos;IA prépare.<br />Vous validez.</h2>
+        <div className="acts rvb">{offer && <Link className="btn" href="/services">Voir l&apos;offre</Link>}<small>Vous choisissez ce qui part seul et ce qui attend votre accord.</small></div>
         <ul className={s >= 0 ? 'icons run' : 'icons'} data-norv>
           {STEPS.map((x, k) => <li key={x.label} className={k === s ? 'on' : ''}>{x.icon ? <Logo name={x.icon} /> : <Emblem size={31} />}<span>{x.label}</span></li>)}
         </ul>
@@ -44,7 +44,7 @@ export default function AutomationDemo({ offer = true }: { offer?: boolean }) {
       <div className={s === LAST ? 'panel rvb done' : 'panel rvb'} aria-hidden="true">
         <span className="ex">Exemple</span>
         <div className="stage" data-norv>
-          <div className="bubble">Un prospect demande un <b>devis</b> sur ton site à 22 h.</div>
+          <div className="bubble">Un prospect demande un <b>devis</b> sur votre site à 22&nbsp;h.</div>
           <div className="status">{s >= 0 && <span className="sw" key={s}>{s < LAST && <App name="claude" style={{ fontSize: 22 }} />}<span className={s < LAST ? 'shim' : ''}>{STEPS[s].text}</span></span>}</div>
           <div className="results">
             <div className="mini"><App name="people" /><span><b>Fiche client</b><small>Nom, besoin, source</small></span><span className="tagm ok">Créée</span></div>

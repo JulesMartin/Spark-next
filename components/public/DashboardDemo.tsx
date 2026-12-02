@@ -8,7 +8,7 @@ import { FLOW_BILL, FLOW_CAL, FLOW_LEAD, MiniAgenda, MiniBills, MiniFlow, MiniMa
 
 const VIEWS = [
   {
-    tab: 'Aujourd’hui', q: 'Cherche un client, une facture…',
+    tab: 'Aujourd’hui', q: 'Chercher un client, une facture…',
     cols: [
       ['Mails', 'À répondre', 'Réponses prêtes', 'Devis reçus', 'Archivés'],
       ['Agenda', 'Rendez-vous', 'Appels', 'Rappels', 'Créneaux libres'],
@@ -19,7 +19,7 @@ const VIEWS = [
     cards: [<MiniMail key="m" />, <MiniAgenda key="a" />, <MiniBills key="b" />],
   },
   {
-    tab: 'Automatisations', q: 'Cherche une automatisation…',
+    tab: 'Automatisations', q: 'Chercher une automatisation…',
     cols: [
       ['Déclencheurs', 'Formulaire', 'Mail reçu', 'Rendez-vous', 'Échéance'],
       ['Actions', 'Créer une fiche', 'Répondre', 'Relancer', 'Classer'],

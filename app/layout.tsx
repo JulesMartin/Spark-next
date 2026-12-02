@@ -6,8 +6,8 @@ import './site.css'
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: 'Spark · Divise par 10 le temps passé sur ton business',
-  description: "Automatise ton acquisition et tes tâches administratives pour te concentrer sur le plus important.",
+  title: 'Spark · Divisez par 10 le temps passé sur vos tâches répétitives',
+  description: "Je construis le tableau de bord de votre entreprise et j'automatise vos tâches répétitives, une à la fois. Vous gardez les décisions.",
   openGraph: {
     type: 'website',
     siteName: SITE_NAME,

@@ -31,7 +31,7 @@ export default function CaptureGate({ campaign }: { campaign: string }) {
     if (step !== 'leaving') return
     const t = setTimeout(() => {
       window.history.replaceState(null, '', '/')
-      document.title = 'Spark · Divise par 10 le temps passé sur ton business'
+      document.title = 'Spark · Divisez par 10 le temps passé sur vos tâches répétitives'
       setStep('done')
     }, 550)
     return () => clearTimeout(t)

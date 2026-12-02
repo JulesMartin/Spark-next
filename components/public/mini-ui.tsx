@@ -29,10 +29,10 @@ export const MiniMail = () => (
 export const MiniBills = () => (
   <div className="mini"><div className="mh">Factures <small>Ce mois</small></div>
     <Row i={0} title="Prestation de conseil" sub="Échéance dépassée" from="En retard" to="Relance partie" tone="hot" />
-    <Row i={1} title="Création de site" sub="Envoyée lundi" from="Envoyée" to="Payée" />
+    <Row i={1} title="Intervention sur place" sub="Envoyée lundi" from="Envoyée" to="Payée" />
     <Row i={2} title="Acompte" sub="Envoyée mardi" from="Envoyée" to="Payée" />
     <Row i={3} title="Maintenance" sub="À préparer" from="Brouillon" />
-    <Row i={4} title="Formation" sub="À préparer" from="Brouillon" />
+    <Row i={4} title="Contrat annuel" sub="À préparer" from="Brouillon" />
   </div>
 )
 export const MiniClients = () => (

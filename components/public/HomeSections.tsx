@@ -7,8 +7,8 @@ import { SectionTitle } from './site-ui'
 export function Problem() {
   return (
     <div className="sh twotone">
-      <h2>Tu passes tes journées à gérer.<br />Reprends-les pour scaler.</h2>
-      <p>Tu cherches des prospects le matin. Tu relances des devis l&apos;après-midi. Et le soir, tu fais tes factures… alors que tes clients t&apos;attendent.</p>
+      <h2>Vous faites tout vous-même.<br />Et votre entreprise fuit de partout.</h2>
+      <p>Le matin, vous répondez au téléphone. L&apos;après-midi, vous faites vos devis. Le soir, vous rattrapez vos mails. Pendant ce temps, un devis attend sa relance, une facture dépasse son échéance et un prospect attend encore votre réponse.</p>
     </div>
   )
 }
@@ -16,9 +16,9 @@ export function Problem() {
 export function Bento() {
   return (
     <>
-      <SectionTitle mid>Ton acquisition et ton administratif<br />sur un seul écran.</SectionTitle>
+      <SectionTitle mid>Prospects, relances, agenda, factures.<br />Tout arrive sur le même écran.</SectionTitle>
       <div className="bento">
-        <div><h3>Acquisition</h3><div className="fan"><App name="instagram" /><App name="mail" /><App name="linkedin" /></div></div>
+        <div><h3>Prospects</h3><div className="fan"><App name="instagram" /><App name="mail" /><App name="linkedin" /></div></div>
         <div><h3>Relances</h3><MiniClients /></div>
         <div><h3>Agenda</h3><MiniAgenda /></div>
         <div><h3>Factures</h3><MiniBills /></div>
@@ -30,16 +30,16 @@ export function Bento() {
 }
 
 const STEPS: { icon: IconName; title: string; more: string }[] = [
-  { icon: 'claude', title: 'Je repère les tâches qui te prennent le plus de temps.', more: 'Audit' },
-  { icon: 'bolt', title: 'Je connecte tes outils et j’automatise ces tâches.', more: 'Automatisations' },
-  { icon: 'chart', title: 'Je construis ton dashboard, puis je l’améliore avec toi.', more: 'Dashboard et suivi' },
+  { icon: 'claude', title: 'En 30 minutes, on trouve la tâche qui vous coûte le plus d’heures.', more: 'Appel' },
+  { icon: 'bolt', title: 'Je l’automatise et je la branche sur votre tableau de bord.', more: 'Premier processus' },
+  { icon: 'chart', title: 'Quand elle tourne, on passe à la suivante. Je m’occupe de la maintenance.', more: 'Suivi' },
 ]
 
 export function Steps() {
   return (
     <section className="full grey">
       <div className="wrap">
-        <SectionTitle mid action={<Link className="btn" href="/services">Voir le détail</Link>}>Je pars de tes journées<br />et je les allège.</SectionTitle>
+        <SectionTitle mid action={<Link className="btn" href="/services">Voir le détail</Link>}>On commence par une seule tâche.<br />Puis on ajoute la suivante.</SectionTitle>
         <div className="stories">
           {STEPS.map((s) => (
             <Link className="story" href="/services" key={s.more}>
@@ -63,18 +63,24 @@ export function Quote() {
   )
 }
 
-export function WhoAmI() {
+// La preuve : le tableau de bord de Jules, capturé en mode démonstration (clients et montants fictifs).
+export function MyBoard() {
   return (
-    <section className="split who-am">
-      <div className="portrait rvb"><Image src="/jules-hero.png" alt="Jules" fill sizes="(max-width: 1020px) 92vw, 42vw" /></div>
+    <section className="split who-am my-board">
+      <figure className="shot rvb">
+        <Image src="/board-jules-fictif.jpg" alt="Le tableau de bord de Jules : tâches, audience, tunnel de vente, appels et réseaux sur un seul écran" width={2000} height={1250} sizes="(max-width: 1020px) 92vw, 50vw" />
+        <figcaption>Mon tableau de bord, en mode démonstration : les clients, les conversations, les appels et les montants sont fictifs.</figcaption>
+      </figure>
       <div>
-        <h2 className="h2">Qui suis-je ?</h2>
+        <h2 className="h2">Mon entreprise tourne sur ce tableau de bord.</h2>
         <p>
-          Je m&apos;appelle Jules. Je construis des dashboards pour les indépendants et les TPE. J&apos;y automatise
-          l&apos;acquisition et les tâches administratives avec Claude et n8n. Je teste les nouveaux outils
-          d&apos;IA et je montre en vidéo ce qui marche. Mon but est de te rendre du temps, donc tu le passes sur
-          le plus important.
+          Je m&apos;appelle Jules et je travaille seul. Je fais mon contenu, ma prospection, mon service client, et je
+          développe des applications. Tout passe par mon tableau de bord, branché sur Instagram, TikTok, YouTube, Gmail,
+          Google Agenda, cal.com, Stripe et n8n. Mes vidéos programmées partent seules, même ordinateur éteint. Mes
+          conversations Instagram se gèrent depuis le même écran. Et Claude avance sur une partie de mes tâches
+          pendant la nuit.
         </p>
+        <p>Le vôtre se construit de la même façon, autour de vos journées.</p>
         <div className="acts rvb"><Link className="btn i-go" href="/a-propos">En savoir plus</Link></div>
       </div>
     </section>

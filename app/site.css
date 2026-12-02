@@ -337,3 +337,22 @@ body:has(.gate:not(.out)) { position:fixed; inset:0; width:100% }
 @media (prefers-reduced-motion:reduce) {
   .site *, .site *::before, .site *::after { animation:none!important; transition:none!important } .site .rv, .site .mrow, .site .slot { opacity:1!important; filter:none!important; transform:none!important } .site .chip .app:first-child { opacity:1 } .site .flip > :first-child, .site .strip ul:last-child { opacity:0 } html:has(.site) { scroll-behavior:auto }
 }
+
+/* Offre (accueil et /services, 02/12/2026) */
+.site .hero-note { margin-top:var(--g3); font-size:15px; color:var(--soft) }
+.site .my-board .shot { margin:0 } .site .my-board .shot img { width:100%; height:auto; border-radius:24px; box-shadow:0 24px 60px rgba(0,0,0,.12) }
+.site .my-board .shot figcaption { margin-top:12px; font-size:14px; color:var(--soft) }
+.site .my-board { grid-template-columns:minmax(0,1.15fr) 1fr }
+.site .offer-steps { list-style:none; padding:0; display:grid; grid-template-columns:repeat(4,1fr); gap:var(--g3); margin-top:0 }
+.site .offer-steps li { padding:clamp(22px,2.4vw,36px); border-radius:var(--r); background:var(--g100) }
+.site .offer-steps .num { display:inline-grid; place-items:center; width:40px; height:40px; border-radius:50%; background:var(--dark); color:#fff; font-weight:700 }
+.site .offer-steps h3 { margin-top:var(--g3) } .site .offer-steps p { margin-top:var(--g2); color:var(--soft); line-height:1.45 }
+.site .examples { list-style:none; padding:0; display:grid; grid-template-columns:repeat(2,1fr); gap:14px; max-width:1100px; margin:0 auto }
+.site .examples li { padding:20px 24px; border-radius:18px; background:var(--g100); line-height:1.4 }
+.site .faq { max-width:820px; margin:0 auto }
+.site .faq details { border-bottom:1px solid var(--g200); padding:20px 4px }
+.site .faq summary { cursor:pointer; font-weight:600; font-size:clamp(17px,1.3vw,20px); list-style:none } .site .faq summary::-webkit-details-marker { display:none }
+.site .faq summary::after { content:'+'; float:right; color:var(--soft) } .site .faq details[open] summary::after { content:'–' }
+.site .faq p { margin-top:12px; color:var(--soft); line-height:1.5 }
+@media (max-width:1020px) { .site .offer-steps { grid-template-columns:1fr 1fr } .site .examples { grid-template-columns:1fr } .site .my-board { grid-template-columns:1fr } }
+@media (max-width:640px) { .site .offer-steps { grid-template-columns:1fr } }

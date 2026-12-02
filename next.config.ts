@@ -29,6 +29,8 @@ const nextConfig: NextConfig = {
       { source: '/section-acces', destination: '/section/', permanent: false },
       // Le lead magnet « 233 prompts IA » est retiré : les anciens liens mènent à l'accueil.
       { source: '/prompts-ia', destination: '/', permanent: false },
+      // L'ancienne page (coaching, création de site) est retirée : une seule offre, l'automatisation.
+      { source: '/services-old', destination: '/services', permanent: true },
     ]
   },
   skipTrailingSlashRedirect: true,

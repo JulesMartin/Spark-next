@@ -17,9 +17,12 @@ export function Emblem({ size = 22 }: { size?: number }) {
   )
 }
 
-export function BookButton({ className = 'btn solid big', place = 'page' }: { className?: string; place?: string }) {
-  return <BookLink className={className} place={place}>Réserver un appel</BookLink>
+export function BookButton({ className = 'btn solid big', place = 'page', label = 'Réserver un appel' }: { className?: string; place?: string; label?: string }) {
+  return <BookLink className={className} place={place}>{label}</BookLink>
 }
+
+// Le bouton de l'offre : l'appel sert à trouver la première tâche à confier.
+export const CALL_LABEL = 'Trouver ma tâche n°1'
 
 // Ouverture de section : titre à gauche (ou centré avec `mid`), action facultative.
 export function SectionTitle({ id, children, text, action, mid = false }: {

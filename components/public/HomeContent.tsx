@@ -2,7 +2,7 @@ import HeroSection from './HeroSection'
 import SocialLinks from './SocialLinks'
 import AutomationDemo from './AutomationDemo'
 import SearchDemo from './SearchDemo'
-import { Bento, Problem, Steps, WhoAmI } from './HomeSections'
+import { Bento, MyBoard, Problem, Steps } from './HomeSections'
 
 // Contenu de l'accueil, partagé avec /capture (la pop-up s'ouvre par-dessus).
 export default function HomeContent() {
@@ -14,7 +14,7 @@ export default function HomeContent() {
       <Bento />
       <AutomationDemo />
       <Steps />
-      <WhoAmI />
+      <MyBoard />
       <SocialLinks />
     </>
   )

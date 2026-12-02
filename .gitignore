@@ -47,3 +47,6 @@ next-env.d.ts
 
 # Listes d'emails brutes (données personnelles — ne jamais committer)
 new_mails.md
+
+# Brouillons de copywriting (privés)
+mes-textes/
