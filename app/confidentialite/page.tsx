@@ -66,6 +66,7 @@ export default function ConfidentialitePage() {
           <p>Les données sont transmises aux services suivants, tous conformes au RGPD :</p>
           <ul>
             <li><strong>Brevo</strong> — envoi d&apos;emails et gestion des listes (France/UE)</li>
+            <li><strong>Cal.com</strong> — prise de rendez-vous : nom, email et réponses aux questions du formulaire (le calendrier de la page « Réserver un appel » est affiché par Cal.com)</li>
             <li><strong>Supabase</strong> — stockage sécurisé des données</li>
             <li><strong>Resend</strong> — notifications internes</li>
             <li><strong>Vercel</strong> — hébergement du site</li>

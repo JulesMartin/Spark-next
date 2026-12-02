@@ -28,7 +28,7 @@ export default function SiteShell({ children, nav = true, back, closing = true }
                 <div>
                   <h2>Délègue tes tâches.<br />Garde le plus important.</h2>
                   <p>On regarde ensemble ton business et on délègue tes tâches à l&apos;IA.</p>
-                  <div className="acts rvb"><BookButton /></div>
+                  <div className="acts rvb"><BookButton place="bas-de-page" /></div>
                 </div>
                 <IconStack side="r" names={['bill', 'linkedin', 'openai', 'slack', 'sheets', 'phone']} />
               </div>

@@ -1,10 +1,12 @@
 import Link from 'next/link'
-import { BOOKING_URL, Emblem, YOUTUBE_URL } from './site-ui'
+import { BOOKING_PATH } from '@/lib/booking'
+import BookLink from './BookLink'
+import { Emblem, YOUTUBE_URL } from './site-ui'
 import { INSTAGRAM_URL, SocialIcon, TIKTOK_URL } from './social-icons'
 
 const COLS: { heading: string; links: [string, string][] }[] = [
   { heading: 'Explorer', links: [['Accueil', '/'], ['Mes services', '/services'], ['Blog', '/blog'], ['À propos', '/a-propos']] },
-  { heading: 'Spark', links: [['Réserver un appel', BOOKING_URL], ['Chaîne YouTube', YOUTUBE_URL]] },
+  { heading: 'Spark', links: [['Réserver un appel', BOOKING_PATH], ['Chaîne YouTube', YOUTUBE_URL]] },
   { heading: 'Réseaux', links: [['Instagram', INSTAGRAM_URL], ['TikTok', TIKTOK_URL], ['YouTube', YOUTUBE_URL]] },
 ]
 
@@ -23,7 +25,7 @@ export default function Footer() {
               <ul>
                 {links.map(([label, href]) => (
                   <li key={label}>
-                    {href.startsWith('http')
+                    {href === BOOKING_PATH ? <BookLink place="pied-de-page">{label}</BookLink> : href.startsWith('http')
                       ? <a href={href} target="_blank" rel="noopener noreferrer">{label}</a>
                       : <Link href={href}>{label}</Link>}
                   </li>

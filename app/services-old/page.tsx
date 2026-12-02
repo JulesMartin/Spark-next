@@ -87,7 +87,7 @@ export default function ServicesPage() {
         >
           Pas sûr de l&apos;offre qui te correspond ?{' '}
           <Link
-            href="https://cal.com/jules-martin-sccvx1/30min"
+            href="/reserver"
             style={{ color: '#1C1C1C', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}
           >
             Réserve un appel

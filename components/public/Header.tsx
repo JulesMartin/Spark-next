@@ -54,7 +54,7 @@ export default function Header({ nav = true, back }: { nav?: boolean; back?: { h
               <a className="ic" href={YOUTUBE_URL} target="_blank" rel="noopener noreferrer" aria-label="YouTube">{SocialIcon.youtube(23)}</a>
               <a className="ic" href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" aria-label="Instagram">{SocialIcon.instagram(21)}</a>
               <a className="ic" href={TIKTOK_URL} target="_blank" rel="noopener noreferrer" aria-label="TikTok">{SocialIcon.tiktok(20)}</a>
-              <BookButton className="btn solid sm" />
+              <BookButton className="btn solid sm" place="en-tete" />
             </>
           )}
           {back && <Link className="btn sm i-back" href={back.href}>{back.label}</Link>}

@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
+import BookLink from './BookLink'
 
 // Petits éléments partagés par les pages publiques (server components).
 
 export const SKOOL_URL = 'https://www.skool.com/claude-to-client-7826/about'
-export const BOOKING_URL = 'https://cal.com/jules-martin-sccvx1/30min'
 export const YOUTUBE_URL = 'https://www.youtube.com/@Z-Start-Web'
 
 export function Emblem({ size = 22 }: { size?: number }) {
@@ -17,8 +17,8 @@ export function Emblem({ size = 22 }: { size?: number }) {
   )
 }
 
-export function BookButton({ className = 'btn solid big' }: { className?: string }) {
-  return <a className={className} href={BOOKING_URL} target="_blank" rel="noopener noreferrer">Réserver un appel</a>
+export function BookButton({ className = 'btn solid big', place = 'page' }: { className?: string; place?: string }) {
+  return <BookLink className={className} place={place}>Réserver un appel</BookLink>
 }
 
 // Ouverture de section : titre à gauche (ou centré avec `mid`), action facultative.
