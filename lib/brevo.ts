@@ -25,6 +25,7 @@ function getApiKey() {
 // Map campaign slug → Brevo template ID
 // Add one line here for each new campaign
 const CAMPAIGN_TEMPLATES: Record<string, number> = {
+  'sonnet-code-opus-conseille-ap': 109,
   'motion-design-avec-claude-fini-l-effet-powerpoi-ap': 105,
   'les-5-connecteurs-qui-debloquent-claude-ap': 107,
   'autocad-avec-claude-du-plan-vide-au-brouillon-ap': 108,
