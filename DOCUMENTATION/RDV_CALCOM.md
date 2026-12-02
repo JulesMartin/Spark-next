@@ -1,6 +1,6 @@
 # Prise d'appel : cal.com, relances, PostHog
 
-Mis en place le 02/12/2026 (branche `rdv-calcom`).
+Mis en place le 02/12/2026 (branche `rdv-calcom`). Test de bout en bout réussi le 02/12 sur la version d'essai Vercel (réservation, e-mail, SMS).
 
 ## Le parcours
 
@@ -36,4 +36,5 @@ Mis en place le 02/12/2026 (branche `rdv-calcom`).
 - Lien entre les deux : à la réservation, le site fait `posthog.alias('rdv_<uid>')` et n8n envoie ses événements avec l'identifiant `rdv_<uid>`.
 - Les réponses aux questions, le nom et l'e-mail ne sont jamais envoyés à PostHog par ce suivi.
 - Limite : un RDV déplacé reçoit un nouvel `uid`, non relié au visiteur (`rdv_ancien_uid` donne l'ancien). Les réservations faites directement sur cal.com (liens FewChat) n'ont que les événements n8n.
+- Les versions d'essai Vercel n'envoient pas dans ce projet tant que `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` en Preview pointe vers l'ancien projet : vérifier le suivi du site en production.
 - Graphiques : « Appels : du clic au RDV réservé » (`YJwM5tYM`) et « Appels : réservés, déplacés, annulés, absents » (`EYxJGbLe`).
