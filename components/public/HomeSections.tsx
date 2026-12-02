@@ -72,13 +72,19 @@ export function MyBoard() {
         <figcaption>Mon tableau de bord, en mode démonstration : les clients, les conversations, les appels et les montants sont fictifs.</figcaption>
       </figure>
       <div>
+        <Image className="me rvb" src="/jules-hero.png" alt="Jules" width={224} height={300} />
         <h2 className="h2">Mon entreprise tourne sur ce tableau de bord.</h2>
         <p>
           Je m&apos;appelle Jules et je travaille seul. Je fais mon contenu, ma prospection, mon service client, et je
-          développe des applications. Tout passe par mon tableau de bord, branché sur Instagram, TikTok, YouTube, Gmail,
-          Google Agenda, cal.com, Stripe et n8n. Mes vidéos programmées partent seules, même ordinateur éteint. Mes
-          conversations Instagram se gèrent depuis le même écran. Et Claude avance sur une partie de mes tâches
-          pendant la nuit.
+          développe des applications.
+        </p>
+        <p>
+          Tout passe par mon tableau de bord, branché sur Instagram, TikTok, YouTube, Gmail, Google Agenda, cal.com,
+          Stripe et plein d&apos;autres outils encore.
+        </p>
+        <p>
+          Mes vidéos programmées partent seules, même ordinateur éteint. Mes conversations Instagram se gèrent depuis
+          le même écran. Et Claude avance sur une partie de mes tâches pendant la nuit.
         </p>
         <p>Le vôtre se construit de la même façon, autour de vos journées.</p>
         <div className="acts rvb"><Link className="btn i-go" href="/a-propos">En savoir plus</Link></div>

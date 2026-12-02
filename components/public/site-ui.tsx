@@ -43,7 +43,8 @@ export function SectionTitle({ id, children, text, action, mid = false }: {
   )
 }
 
+// Toujours à l'heure de Paris : sinon le serveur (UTC) et le navigateur peuvent afficher deux jours différents (erreur React 418).
 export function formatDate(iso?: string, opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long', year: 'numeric' }) {
   if (!iso) return ''
-  return new Date(iso).toLocaleDateString('fr-FR', opts)
+  return new Date(iso).toLocaleDateString('fr-FR', { timeZone: 'Europe/Paris', ...opts })
 }
