@@ -288,8 +288,9 @@ export async function sendCampaignEmail(email: string, campaign: string): Promis
 // Étape de séquence (lib/sequence.ts) : le booléen évite de faire avancer le
 // compteur d'étape d'un contact dont l'email n'est pas parti.
 // A/B (lib/ab-variants.ts) : la variante choisie pour cet abonné ; si elle échoue, la variante A (rien n'est parti, donc pas de doublon).
-export async function sendSequenceEmail(email: string, templateId: number): Promise<boolean> {
-  const chosen = await pickVariant(email, templateId)
+// `group` : pour la séquence de bienvenue, le premier mail et la date d'entrée de la personne (même version des 5 mails).
+export async function sendSequenceEmail(email: string, templateId: number, group?: { firstTemplateId: number; startedAt: string | null }): Promise<boolean> {
+  const chosen = await pickVariant(email, templateId, group)
   if (chosen === templateId) return sendTemplate(email, templateId)
   return (await sendTemplate(email, chosen)) || sendTemplate(email, templateId)
 }

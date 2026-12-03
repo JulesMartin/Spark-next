@@ -35,11 +35,15 @@ Le calendrier vit dans la constante `SEQUENCE` (`lib/sequence.ts`) :
 
 | Étape | Template | Délai depuis l'étape précédente | Sujet |
 |---|---|---|---|
-| 1 | 25 | — (lendemain de la capture) | Ce que personne ne te dit sur l'IA |
-| 2 | 26 | 2 jours | Tu prompts Claude comme 95% des gens |
-| 3 | 27 | 2 jours | Tu perds entre 2 400 et 25 000€ par an |
-| 4 | 28 | 1 jour | À quoi ressemble un audit gratuit |
-| 5 | 29 | 2 jours | Tu as déjà perdu de l'argent |
+| 1 | 112 | — (lendemain de la capture) | Ce que personne ne te dit sur l'IA |
+| 2 | 113 | 2 jours | Tu prompts Claude comme 95% des gens |
+| 3 | 114 | 2 jours | Tu perds entre 2 400 et 25 000€ par an |
+| 4 | 115 | 1 jour | À quoi ressemble un audit gratuit |
+| 5 | 116 | 2 jours | Tu as déjà perdu de l'argent |
+
+**03/12/2026 : modèles 112 à 116** au lieu de 25 à 29. Ce sont des copies exactes, créées par l'API, avec le lien cal.com
+à la place de Calendly (mails 4 et 5). Brevo refuse de modifier par l'API (404 « Template id does not exist ») les modèles
+créés par son ancienne automatisation : les copies se modifient depuis le board (page Emailing). 25 à 29 restent dans Brevo.
 
 Les délais sont comptés **d'étape à étape**, pas depuis la capture : le cron étant
 quotidien, la première étape part le lendemain matin et les écarts suivants restent
@@ -105,5 +109,6 @@ curl -s -H "api-key: $BREVO_API_KEY" \
 - Une **variante B** d'un modèle Brevo est un autre modèle **actif** dont le nom contient `[AB:<id du modèle A>]` (créé par le board, inactif tant que le test n'est pas lancé).
 - `lib/ab-variants.ts` : `pickVariant(email, templateId)` lit les modèles actifs (cache 10 min) et choisit A ou B par hachage de l'e-mail et du modèle : un abonné tombe toujours sur la même variante.
 - Branché dans `sendSequenceEmail` (séquences) et `sendCampaignEmail` (ressource de capture). Brevo injoignable, pas de variante, ou envoi de B en échec → **A**. Jamais rien, jamais deux.
+- **Séquence de bienvenue testée en entier** (03/12) : `runSequence` passe le premier modèle et `sequence_started_at`. Le tirage se fait sur le premier mail, donc une personne reçoit les 5 mails A ou les 5 mails B. Seules les variantes **datées** comptent (`[AB:<A>@AAAA-MM-JJ]`, posées par le board au lancement) et seulement pour les personnes entrées dans la séquence ce jour-là ou après : personne ne change de version en cours de route. Les séquences de campagne (`campaign-sequence.ts`) gardent le tirage mail par mail.
 - Le board juge sur les clics (99 %) ; à la fin il désactive B (et recopie B dans A si B gagne). Le site n'a rien à faire.
 - `CAMPAIGN_TEMPLATES` et n8n désignent les modèles par **numéro** : les variantes ne peuvent pas être prises pour un modèle de campagne.

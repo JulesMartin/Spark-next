@@ -6,12 +6,14 @@ import { createServiceClient } from './supabase/service'
 // première). Écarts mesurés d'étape à étape et non depuis la capture : le cron étant
 // quotidien, la première étape part le lendemain matin, et tout le reste suit sans
 // se tasser. Reproduit le calendrier du workflow : J+0, J+2, J+4, J+5, J+7.
+// Modèles 112 à 116 (03/12) : copies des 25 à 29 créées par l'API, avec le lien cal.com. Les originaux venaient de l'ancienne
+// automatisation Brevo, que Brevo ne laisse pas modifier par l'API (ni depuis le board). Même texte, même ordre, mêmes jours.
 export const SEQUENCE: { gapDays: number; templateId: number; label: string }[] = [
-  { gapDays: 0, templateId: 25, label: "Ce que personne ne te dit sur l'IA" },
-  { gapDays: 2, templateId: 26, label: 'Tu prompts Claude comme 95% des gens' },
-  { gapDays: 2, templateId: 27, label: 'Tu perds entre 2 400 et 25 000€ par an' },
-  { gapDays: 1, templateId: 28, label: 'À quoi ressemble un audit gratuit' },
-  { gapDays: 2, templateId: 29, label: "Tu as déjà perdu de l'argent" },
+  { gapDays: 0, templateId: 112, label: "Ce que personne ne te dit sur l'IA" },
+  { gapDays: 2, templateId: 113, label: 'Tu prompts Claude comme 95% des gens' },
+  { gapDays: 2, templateId: 114, label: 'Tu perds entre 2 400 et 25 000€ par an' },
+  { gapDays: 1, templateId: 115, label: 'À quoi ressemble un audit gratuit' },
+  { gapDays: 2, templateId: 116, label: "Tu as déjà perdu de l'argent" },
 ]
 
 // Garde-fou : l'offre gratuite Brevo plafonne à 300 emails/jour, dont ~215 déjà
@@ -31,7 +33,7 @@ function daysSince(startedAt: string, now: Date): number {
   return Math.round((today - start) / DAY_MS)
 }
 
-type Due = { email: string; step: number; templateId: number }
+type Due = { email: string; step: number; templateId: number; startedAt: string }
 
 export type SequenceResult = {
   due: number
@@ -72,7 +74,7 @@ export async function runSequence(blacklist?: Set<string>): Promise<SequenceResu
       skippedUnsubscribed++
       continue
     }
-    due.push({ email: row.email as string, step, templateId: next.templateId })
+    due.push({ email: row.email as string, step, templateId: next.templateId, startedAt: row.sequence_started_at as string })
   }
 
   const cap = getDailyCap()
@@ -81,7 +83,8 @@ export async function runSequence(blacklist?: Set<string>): Promise<SequenceResu
   let failed = 0
 
   for (const item of batch) {
-    const ok = await sendSequenceEmail(item.email, item.templateId)
+    // A/B de la séquence : même version (A ou B) des 5 mails pour une personne, tirée sur le premier mail.
+    const ok = await sendSequenceEmail(item.email, item.templateId, { firstTemplateId: SEQUENCE[0].templateId, startedAt: item.startedAt })
     if (!ok) {
       failed++
       continue

@@ -3,18 +3,22 @@ import { createHash } from 'node:crypto'
 // A/B test des mails de séquence (03/12, demande de Jules ; piloté depuis le board, page Emailing).
 // Une variante B d'un modèle Brevo est un autre modèle ACTIF dont le nom contient « [AB:<id du modèle A>] ».
 // Le board crée la variante (inactive), Jules l'écrit, puis le board l'active pour lancer le test et la désactive à la fin.
-// Chaque abonné tombe toujours sur la même variante (hachage de son e-mail et du modèle).
+// Chaque abonné tombe toujours sur la même variante (hachage de son e-mail et du modèle ; pour la séquence de bienvenue, du premier mail).
+// Séquence de bienvenue (03/12) : seules les variantes datées comptent ; le board les date et les active toutes les cinq ensemble.
 // En cas de doute (Brevo injoignable, rien de trouvé) : la variante A, c'est-à-dire le modèle d'aujourd'hui. Jamais rien, jamais deux.
 
 const BREVO_API = 'https://api.brevo.com/v3'
-const MARK = /\[AB:(\d+)\]/
+// « [AB:<A>] » ou « [AB:<A>@<AAAA-MM-JJ>] » : avec un jour, la variante ne part qu'aux personnes entrées dans la séquence ce jour-là ou après.
+const MARK = /\[AB:(\d+)(?:@(\d{4}-\d{2}-\d{2}))?\]/
 const TTL_MS = 10 * 60_000
 
-let cache: { at: number; map: Map<number, number[]> } | null = null
+type Variant = { id: number; since: string | null }
 
-async function loadVariants(): Promise<Map<number, number[]>> {
+let cache: { at: number; map: Map<number, Variant[]> } | null = null
+
+async function loadVariants(): Promise<Map<number, Variant[]>> {
   if (cache && Date.now() - cache.at < TTL_MS) return cache.map
-  const map = new Map<number, number[]>()
+  const map = new Map<number, Variant[]>()
   const key = process.env.BREVO_API_KEY
   if (!key) return map
   try {
@@ -29,7 +33,7 @@ async function loadVariants(): Promise<Map<number, number[]>> {
       if (!m) continue
       const a = Number(m[1])
       if (a === t.id) continue
-      map.set(a, [...(map.get(a) ?? []), t.id].sort((x, y) => x - y))
+      map.set(a, [...(map.get(a) ?? []), { id: t.id, since: m[2] ?? null }].sort((x, y) => x.id - y.id))
     }
     cache = { at: Date.now(), map }
   } catch (err) {
@@ -45,12 +49,21 @@ export function bucket(email: string, templateId: number, n: number): number {
   return h.readUInt32BE(0) % n
 }
 
-/** Modèle à envoyer : A (celui demandé) ou une de ses variantes actives. */
-export async function pickVariant(email: string, templateId: number): Promise<number> {
-  const variants = (await loadVariants()).get(templateId)
-  if (!variants?.length) return templateId
-  const all = [templateId, ...variants]
-  return all[bucket(email, templateId, all.length)]
+/**
+ * Modèle à envoyer : A (celui demandé) ou une de ses variantes actives.
+ * Séquence (`group`) : le tirage se fait sur le premier mail de la séquence, donc une personne reçoit toujours la même version
+ * de tous les mails ; une variante datée ne part qu'aux personnes entrées dans la séquence ce jour-là ou après
+ * (`startedAt`), pour que personne ne change de version en cours de route.
+ */
+export async function pickVariant(email: string, templateId: number, group?: { firstTemplateId: number; startedAt: string | null }): Promise<number> {
+  let variants = (await loadVariants()).get(templateId) ?? []
+  if (group) {
+    const day = group.startedAt?.slice(0, 10) ?? null
+    variants = variants.filter((v) => v.since && day && day >= v.since)
+  }
+  if (!variants.length) return templateId
+  const all = [templateId, ...variants.map((v) => v.id)]
+  return all[bucket(email, group?.firstTemplateId ?? templateId, all.length)]
 }
 
 /** Pour les essais : vider le cache. */
