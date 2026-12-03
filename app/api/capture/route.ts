@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { upsertBrevoContact, sendCampaignEmail, hasCampaignTemplate, unblockTransactionalContact } from '@/lib/brevo'
 import { getPostHogClient } from '@/lib/posthog-server'
 import { sanitizeName, sanitizeEmail, sanitizePhone, sanitizeHandle, sanitizeCampaign } from '@/lib/sanitize'
 import { getCampaignConfig } from '@/lib/campaigns'
 import { enrollAndSendResource } from '@/lib/campaign-sequence'
+import { copyCaptureToSheet } from '@/lib/subscriber-sheet'
 
 // La landing Auto-Post affiche le formulaire en pop-up et l'envoie ici depuis un autre domaine.
 const ALLOWED_ORIGINS = ['https://auto-post.jules-api.com', 'https://video-agent-landing.vercel.app']
@@ -132,6 +133,9 @@ async function capture(request: NextRequest): Promise<NextResponse> {
       .update({ privacy_consent: true, privacy_consent_at: new Date().toISOString() })
       .eq('email', email)
     if (consentError) console.error('Supabase consent update error:', consentError)
+
+    // Avant les envois de mail : même s'ils échouent, le contact est dans le Sheet.
+    after(() => copyCaptureToSheet(email))
 
     await upsertBrevoContact({ email, campaigns: allCampaigns, socialHandle, firstName, unsubscribed })
 

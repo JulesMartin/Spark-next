@@ -1,8 +1,9 @@
-import { NextRequest, NextResponse } from 'next/server'
+import { NextRequest, NextResponse, after } from 'next/server'
 import { createServiceClient } from '@/lib/supabase/service'
 import { upsertBrevoContact, sendCampaignEmail } from '@/lib/brevo'
 import { getPostHogClient } from '@/lib/posthog-server'
 import { sanitizeName, sanitizeEmail, sanitizePhone, sanitizeCampaign } from '@/lib/sanitize'
+import { copyCaptureToSheet } from '@/lib/subscriber-sheet'
 
 export async function POST(request: NextRequest) {
   try {
@@ -76,6 +77,8 @@ export async function POST(request: NextRequest) {
         })
         .eq('email', email)
     }
+
+    after(() => copyCaptureToSheet(email))
 
     await upsertBrevoContact({ email, campaigns: allCampaigns, firstName, unsubscribed })
 

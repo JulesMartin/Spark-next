@@ -1,6 +1,6 @@
 # Google Sheets — Backup emails
 
-Chaque inscription via `/api/capture` et `/api/subscribe` est écrite en parallèle dans une Google Sheet (fire-and-forget — si Sheets plante, l'inscription Supabase + Brevo n'est pas bloquée).
+Chaque inscription via `/api/capture` et `/api/subscribe` est recopiée dans la Google Sheet juste après la réponse (`after()` → `lib/subscriber-sheet.ts`) : sa ligne est mise à jour, sinon ajoutée en bas. Si Sheets échoue, l'inscription Supabase + Brevo n'est pas touchée et le cron quotidien `/api/cron/sync-sheet` (10 h à Paris en hiver) rattrape. Les deux utilisent les mêmes règles (`planSheetWrite`, `lib/google-sheets.ts`). Contact sans `campaigns` : la colonne B reprend `source`.
 
 ## Structure de la Sheet
 
@@ -10,7 +10,7 @@ Chaque inscription via `/api/capture` et `/api/subscribe` est écrite en parall�
 
 Nom de l'onglet attendu : **`Liste mails - page de capture`** (voir `SHEET_TAB` dans `lib/google-sheets.ts`)
 
-La colonne H (`first_name`) doit être ajoutée manuellement dans la Sheet existante — le sync (`/api/cron/sync-sheet`) n'ajoute que des lignes en fin de feuille, il ne modifie jamais l'en-tête ni les colonnes existantes.
+La colonne H (`first_name`) doit être ajoutée manuellement dans la Sheet existante — ni la capture ni le cron ne modifient l'en-tête. Les colonnes à partir de I (notes, appels) sont à PowerDialer : jamais écrites par le site.
 
 ## Variables d'environnement requises
 
@@ -29,8 +29,9 @@ GOOGLE_SERVICE_ACCOUNT_KEY='{"type":"service_account",...}'   ← JSON complet, 
 ## Fichiers modifiés
 
 - `lib/google-sheets.ts` — helper JWT + appel REST Sheets API (zéro dépendance npm)
-- `app/api/capture/route.ts` — appel `appendEmailToSheet` après Brevo
+- `app/api/capture/route.ts` — `after(() => copyCaptureToSheet(email))` avant les envois de mail
 - `app/api/subscribe/route.ts` — idem
+- `lib/subscriber-sheet.ts` — relit l'abonné dans Supabase puis l'écrit
 
 ## Keep-alive Supabase
 

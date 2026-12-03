@@ -4,40 +4,33 @@ import { getBlacklistedEmails } from '@/lib/brevo'
 import { getDailyCap, runSequence } from '@/lib/sequence'
 import { runCampaignSequences, type CampaignSequenceResult } from '@/lib/campaign-sequence'
 import {
-  SHEET_TAB,
+  SUBSCRIBER_COLUMNS,
   getSheetAccessToken,
   readSheet,
   appendRows,
   batchUpdateCells,
+  indexSheetRows,
+  planSheetWrite,
+  type SheetSubscriber,
 } from '@/lib/google-sheets'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 60
 
-type Subscriber = {
-  email: string
-  campaigns: string[] | null
-  social_handle: string | null
-  created_at: string
-  unsubscribed: boolean
-  phone: string | null
-  first_name: string | null
-}
-
 async function fetchAllSubscribers(
   supabase: ReturnType<typeof createServiceClient>,
-): Promise<Subscriber[]> {
-  const all: Subscriber[] = []
+): Promise<SheetSubscriber[]> {
+  const all: SheetSubscriber[] = []
   const pageSize = 1000
   let from = 0
   while (true) {
     const { data, error } = await supabase
       .from('email_subscribers')
-      .select('email, campaigns, social_handle, created_at, unsubscribed, phone, first_name')
+      .select(SUBSCRIBER_COLUMNS)
       .order('created_at', { ascending: true })
       .range(from, from + pageSize - 1)
     if (error) throw new Error(`Supabase select: ${error.message}`)
-    const rows = (data ?? []) as Subscriber[]
+    const rows = (data ?? []) as unknown as SheetSubscriber[]
     all.push(...rows)
     if (rows.length < pageSize) break
     from += pageSize
@@ -96,63 +89,15 @@ export async function GET(request: NextRequest) {
   const subscribers = await fetchAllSubscribers(supabase)
   const sheetRows = await readSheet(token)
 
-  // Map email (lowercase) → { row (1-based), campaigns, unsub, phone, firstName }
-  const sheetMap = new Map<string, { row: number; campaigns: string; handle: string; unsub: string; phone: string; firstName: string }>()
-  sheetRows.forEach((r, i) => {
-    const email = (r[0] ?? '').toLowerCase().trim()
-    if (!email || email === 'email') return
-    sheetMap.set(email, {
-      row: i + 1,
-      campaigns: r[1] ?? '',
-      handle: r[2] ?? '',
-      unsub: r[5] ?? '',
-      phone: r[6] ?? '',
-      firstName: r[7] ?? '',
-    })
-  })
-
+  const sheetMap = indexSheetRows(sheetRows)
   const now = new Date().toISOString()
   const newRows: string[][] = []
   const flagUpdates: { range: string; values: string[][] }[] = []
 
   for (const s of subscribers) {
-    const key = s.email.toLowerCase().trim()
-    const campaigns = (s.campaigns ?? []).join(',')
-    const phone = s.phone ?? ''
-    const firstName = s.first_name ?? ''
-    const unsub = s.unsubscribed ? 'TRUE' : ''
-    const existing = sheetMap.get(key)
-    if (!existing) {
-      newRows.push([s.email, campaigns, s.social_handle ?? '', s.created_at, now, unsub, phone, firstName])
-      continue
-    }
-
-    let rowChanged = false
-    if (s.unsubscribed && existing.unsub !== 'TRUE') {
-      flagUpdates.push({ range: `${SHEET_TAB}!F${existing.row}`, values: [['TRUE']] })
-      rowChanged = true
-    }
-    // Backfill : téléphone/prénom/campagnes ajoutés ou modifiés après le premier import du contact
-    if (campaigns !== existing.campaigns) {
-      flagUpdates.push({ range: `${SHEET_TAB}!B${existing.row}`, values: [[campaigns]] })
-      rowChanged = true
-    }
-    // Pseudo arrivé après coup : seulement si la case est vide, jamais par-dessus une valeur du Sheet
-    if (s.social_handle && !existing.handle.trim()) {
-      flagUpdates.push({ range: `${SHEET_TAB}!C${existing.row}`, values: [[s.social_handle]] })
-      rowChanged = true
-    }
-    if (phone !== existing.phone) {
-      flagUpdates.push({ range: `${SHEET_TAB}!G${existing.row}`, values: [[phone]] })
-      rowChanged = true
-    }
-    if (firstName !== existing.firstName) {
-      flagUpdates.push({ range: `${SHEET_TAB}!H${existing.row}`, values: [[firstName]] })
-      rowChanged = true
-    }
-    if (rowChanged) {
-      flagUpdates.push({ range: `${SHEET_TAB}!E${existing.row}`, values: [[now]] })
-    }
+    const { append, updates } = planSheetWrite(s, sheetMap.get(s.email.toLowerCase().trim()), now)
+    if (append) newRows.push(append)
+    flagUpdates.push(...updates)
   }
 
   await appendRows(token, newRows)

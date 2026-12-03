@@ -88,3 +88,82 @@ export async function batchUpdateCells(
   )
   if (!res.ok) throw new Error(`batchUpdateCells ${res.status}: ${await res.text()}`)
 }
+
+// ——— Une ligne par abonné : mêmes règles pour la capture (tout de suite) et le cron (rattrapage quotidien) ———
+
+export const SUBSCRIBER_COLUMNS = 'email, campaigns, source, social_handle, created_at, unsubscribed, phone, first_name'
+
+export type SheetSubscriber = {
+  email: string
+  campaigns: string[] | null
+  source: string | null
+  social_handle: string | null
+  created_at: string
+  unsubscribed: boolean | null
+  phone: string | null
+  first_name: string | null
+}
+
+export type SheetRow = { row: number; campaigns: string; handle: string; unsub: string; phone: string; firstName: string }
+
+// Quelques anciens contacts n'ont que `source` : sans ce repli, leur guide n'apparaît pas dans le Sheet.
+export function subscriberCampaigns(s: Pick<SheetSubscriber, 'campaigns' | 'source'>): string {
+  if (s.campaigns?.length) return s.campaigns.join(',')
+  return s.source ?? ''
+}
+
+// Email (minuscules) → ligne du Sheet (1 = en-tête). En cas de doublon, la dernière ligne gagne.
+export function indexSheetRows(values: string[][]): Map<string, SheetRow> {
+  const map = new Map<string, SheetRow>()
+  values.forEach((r, i) => {
+    const email = (r[0] ?? '').toLowerCase().trim()
+    if (!email || email === 'email') return
+    map.set(email, {
+      row: i + 1,
+      campaigns: r[1] ?? '',
+      handle: r[2] ?? '',
+      unsub: r[5] ?? '',
+      phone: r[6] ?? '',
+      firstName: r[7] ?? '',
+    })
+  })
+  return map
+}
+
+// Ce qu'il faut écrire pour un abonné : une ligne à ajouter, ou les cellules qui ont changé.
+export function planSheetWrite(
+  s: SheetSubscriber,
+  existing: SheetRow | undefined,
+  now: string,
+): { append: string[] | null; updates: { range: string; values: string[][] }[] } {
+  const campaigns = subscriberCampaigns(s)
+  const phone = s.phone ?? ''
+  const firstName = s.first_name ?? ''
+  if (!existing) {
+    const unsub = s.unsubscribed ? 'TRUE' : ''
+    return { append: [s.email, campaigns, s.social_handle ?? '', s.created_at, now, unsub, phone, firstName], updates: [] }
+  }
+
+  const updates: { range: string; values: string[][] }[] = []
+  const set = (column: string, value: string) => updates.push({ range: `${SHEET_TAB}!${column}${existing.row}`, values: [[value]] })
+  if (s.unsubscribed && existing.unsub !== 'TRUE') set('F', 'TRUE')
+  // Backfill : téléphone/prénom/campagnes ajoutés ou modifiés après le premier import du contact
+  if (campaigns !== existing.campaigns) set('B', campaigns)
+  // Pseudo arrivé après coup : seulement si la case est vide, jamais par-dessus une valeur du Sheet
+  if (s.social_handle && !existing.handle.trim()) set('C', s.social_handle)
+  if (phone !== existing.phone) set('G', phone)
+  if (firstName !== existing.firstName) set('H', firstName)
+  if (updates.length) set('E', now)
+  return { append: null, updates }
+}
+
+// Écrit un abonné dans le Sheet : sa ligne est mise à jour (les colonnes de PowerDialer, à droite, restent
+// avec lui), sinon une ligne est ajoutée en bas.
+export async function writeSubscriberToSheet(s: SheetSubscriber): Promise<void> {
+  const token = await getSheetAccessToken()
+  if (!token) return
+  const existing = indexSheetRows(await readSheet(token)).get(s.email.toLowerCase().trim())
+  const { append, updates } = planSheetWrite(s, existing, new Date().toISOString())
+  if (append) await appendRows(token, [append])
+  await batchUpdateCells(token, updates)
+}
