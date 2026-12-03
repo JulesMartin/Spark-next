@@ -1,4 +1,5 @@
 import { createUnsubscribeToken } from './unsubscribe-token'
+import { pickVariant } from './ab-variants'
 
 const BREVO_API = 'https://api.brevo.com/v3'
 
@@ -278,13 +279,19 @@ export async function sendCampaignEmail(email: string, campaign: string): Promis
   }
   // `params.CAMPAIGN` = le slug : le modèle des guides Auto-Post s'en sert pour garder la vidéo d'origine dans le lien vers la landing (utm_campaign).
   // Les autres modèles ne l'utilisent pas : Brevo l'ignore.
-  return sendTemplate(email, templateId, { CAMPAIGN: campaign })
+  // A/B (lib/ab-variants.ts) : variante choisie pour cet abonné, la A si elle échoue.
+  const chosen = await pickVariant(email, templateId)
+  if (chosen === templateId) return sendTemplate(email, templateId, { CAMPAIGN: campaign })
+  return (await sendTemplate(email, chosen, { CAMPAIGN: campaign })) || sendTemplate(email, templateId, { CAMPAIGN: campaign })
 }
 
 // Étape de séquence (lib/sequence.ts) : le booléen évite de faire avancer le
 // compteur d'étape d'un contact dont l'email n'est pas parti.
+// A/B (lib/ab-variants.ts) : la variante choisie pour cet abonné ; si elle échoue, la variante A (rien n'est parti, donc pas de doublon).
 export async function sendSequenceEmail(email: string, templateId: number): Promise<boolean> {
-  return sendTemplate(email, templateId)
+  const chosen = await pickVariant(email, templateId)
+  if (chosen === templateId) return sendTemplate(email, templateId)
+  return (await sendTemplate(email, chosen)) || sendTemplate(email, templateId)
 }
 
 // Liste d'attente Claude to Client : ajoute le contact à une liste dédiée, sans toucher

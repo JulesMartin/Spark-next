@@ -99,3 +99,11 @@ Vérifier ensuite les envois réels côté Brevo :
 curl -s -H "api-key: $BREVO_API_KEY" \
   "https://api.brevo.com/v3/smtp/statistics/events?limit=20&templateId=25&sort=desc"
 ```
+
+## A/B test (03/12/2026, piloté depuis le board de Jules, page Emailing)
+
+- Une **variante B** d'un modèle Brevo est un autre modèle **actif** dont le nom contient `[AB:<id du modèle A>]` (créé par le board, inactif tant que le test n'est pas lancé).
+- `lib/ab-variants.ts` : `pickVariant(email, templateId)` lit les modèles actifs (cache 10 min) et choisit A ou B par hachage de l'e-mail et du modèle : un abonné tombe toujours sur la même variante.
+- Branché dans `sendSequenceEmail` (séquences) et `sendCampaignEmail` (ressource de capture). Brevo injoignable, pas de variante, ou envoi de B en échec → **A**. Jamais rien, jamais deux.
+- Le board juge sur les clics (99 %) ; à la fin il désactive B (et recopie B dans A si B gagne). Le site n'a rien à faire.
+- `CAMPAIGN_TEMPLATES` et n8n désignent les modèles par **numéro** : les variantes ne peuvent pas être prises pour un modèle de campagne.
