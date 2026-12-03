@@ -358,3 +358,21 @@ body:has(.gate:not(.out)) { position:fixed; inset:0; width:100% }
 .site .faq p { margin-top:12px; color:var(--soft); line-height:1.5 }
 @media (max-width:1020px) { .site .offer-steps { grid-template-columns:1fr 1fr } .site .examples { grid-template-columns:1fr } .site .my-board { grid-template-columns:1fr } }
 @media (max-width:640px) { .site .offer-steps { grid-template-columns:1fr } }
+
+/* ─── /ressources (lien en bio) : aperçus des vidéos et bouton vers chaque guide ─── */
+.site .res-intro { padding-top:clamp(44px,6vw,104px) }
+.site .res-intro h1 { font-size:clamp(50px,8.4vw,132px); line-height:.98; max-width:9em }
+.site .res-intro .lead { color:var(--ink); font-size:clamp(21px,2.2vw,34px); line-height:1.3; letter-spacing:-.02em; max-width:26em }
+.site .res-list { padding-top:clamp(40px,5vw,80px); padding-bottom:var(--g8) }
+.site .res-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(28px,3vw,44px) clamp(12px,1.6vw,24px) }
+.site .res-card { display:flex; flex-direction:column; gap:12px; min-width:0 }
+.site .res-player { position:relative; overflow:hidden; border-radius:var(--r); background:var(--g200) }
+.site .res-player video, .site .res-player img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.site .res-player img { z-index:1 } .site .res-player.started video { object-fit:contain; background:#000 }
+.site .res-play { position:absolute; z-index:2; inset:0; display:grid; place-items:center; width:100%; border:0; background:none; color:var(--ink); cursor:pointer }
+.site .res-play svg { width:60px; height:60px; padding:16px 14px 16px 18px; border-radius:50%; background:#fff; box-shadow:0 8px 24px rgba(0,0,0,.22); transition:transform .4s var(--ease) }
+.site .res-play:hover svg { transform:scale(1.07) } .site .res-play:focus-visible { outline:3px solid var(--ink); outline-offset:-6px; border-radius:var(--r) }
+.site .res-card .btn { width:100%; min-height:48px; padding-inline:10px; text-align:center }
+.site .res-empty { text-align:center; color:var(--soft) }
+@media (max-width:1020px) { .site .res-grid { grid-template-columns:repeat(3,minmax(0,1fr)) } }
+@media (max-width:700px) { .site .res-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .site .res-player { border-radius:18px } .site .res-card .btn { font-size:15px } }

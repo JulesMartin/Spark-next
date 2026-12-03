@@ -32,6 +32,7 @@
 /devenir-invite          → Formulaire candidature invité
 /prompts-ia              → redirigé vers /#communaute (lead magnet « 233 prompts » retiré le 19/11/2026)
 /capture?c=[slug]        → Page de capture générique par campagne
+/ressources              → Lien en bio (TikTok) : aperçu vidéo + bouton de chaque guide ; liste tenue par le studio Auto-Post sur Vercel Blob (`lib/ressources.ts`). Liens en `&spark=1` : pop-up du site même pour les guides d'avant la bascule
 /studio                  → Sanity Studio embarqué (Next.js route)
 /reserver                → Prise d'appel : calendrier cal.com intégré, relances n8n, suivi PostHog (voir `DOCUMENTATION/RDV_CALCOM.md`)
 /skool                   → Liste d'attente Claude to Client (style du hub, CSS isolé `app/skool/skool.css`, réglages dans `lib/waitlist.ts`)

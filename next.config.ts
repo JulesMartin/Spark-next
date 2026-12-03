@@ -23,6 +23,8 @@ const nextConfig: NextConfig = {
   // Anciennes adresses de l'espace membres (/atelier) : redirigées vers /section, pour que les liens déjà donnés marchent toujours.
   async redirects() {
     return [
+      // Faute de frappe courante dans le lien en bio.
+      { source: '/ressouces', destination: '/ressources', permanent: false },
       { source: '/atelier', destination: '/section/', permanent: true },
       { source: '/atelier/:path*', destination: '/section/:path*', permanent: true },
       { source: '/atelier-acces', destination: '/section/', permanent: true },

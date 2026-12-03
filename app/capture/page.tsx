@@ -7,11 +7,14 @@ import { notFound, redirect } from 'next/navigation'
 import { getCampaignConfig, isAutoPostGuide } from '@/lib/campaigns'
 import { hasCampaignTemplate, usesSparkGate } from '@/lib/brevo'
 
-type Props = { searchParams: Promise<{ c?: string; classic?: string }> }
+type Props = { searchParams: Promise<{ c?: string; classic?: string; spark?: string }> }
+
+// `spark=1` (liens de /ressources) : un guide Auto-Post qui a son modèle Brevo s'ouvre dans la pop-up du site, même d'avant la bascule.
+const inSparkGate = (c: string, spark?: string) => usesSparkGate(c) || (spark === '1' && isAutoPostGuide(c) && hasCampaignTemplate(c))
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { c } = await searchParams
-  const config = c && usesSparkGate(c) ? null : getCampaignConfig(c)
+  const { c, spark } = await searchParams
+  const config = c && inSparkGate(c, spark) ? null : getCampaignConfig(c)
   return {
     title: config ? `${config.title} — ${config.brand}` : 'Ressource gratuite · Spark',
     description: config?.lead ?? (config ? config.title : 'Reçois ta ressource gratuite directement dans ta boîte mail.'),
@@ -22,7 +25,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function CapturePage({ searchParams }: Props) {
   const params = await searchParams
   const campaign = params.c ?? 'default'
-  const config = usesSparkGate(campaign) ? null : getCampaignConfig(campaign)
+  const config = inSparkGate(campaign, params.spark) ? null : getCampaignConfig(campaign)
   // Une page Auto-Post sans mail à envoyer n'existe pas (site pas encore redéployé, modèle absent, adresse inventée).
   if (config && !hasCampaignTemplate(campaign)) notFound()
 
