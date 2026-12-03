@@ -12,7 +12,7 @@ const FLOAT: { name: IconName; x: string; y: string; s: number; r: number }[] = 
 // Pop-up de capture posée sur l'accueil : pas de fermeture, page du dessous figée (body fixe en CSS par
 // `html:has(.gate)`, reste de la page inerte). Formulaire envoyé : elle s'efface, l'adresse devient « / »
 // et le bandeau « C'est dans ta boîte » s'ouvre en haut de l'accueil.
-export default function CaptureGate({ campaign }: { campaign: string }) {
+export default function CaptureGate({ campaign, handle }: { campaign: string; handle?: string }) {
   const [step, setStep] = useState<'form' | 'leaving' | 'done'>('form')
   const [notice, setNotice] = useState(true)
   const ref = useRef<HTMLDivElement>(null)
@@ -61,7 +61,7 @@ export default function CaptureGate({ campaign }: { campaign: string }) {
           <h1 id="gate-title">Reçois ta ressource<br />dans ta boîte mail</h1>
           <p>Pense à regarder dans l&apos;onglet <b>Promotions</b> ou <b>Spam</b>.</p>
         </div>
-        <div className="gate-form"><CaptureForm campaign={campaign} onDone={() => setStep('leaving')} /></div>
+        <div className="gate-form"><CaptureForm campaign={campaign} handle={handle} onDone={() => setStep('leaving')} /></div>
       </div>
     </div>
   )

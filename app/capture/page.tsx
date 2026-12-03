@@ -7,7 +7,7 @@ import { notFound, redirect } from 'next/navigation'
 import { getCampaignConfig, isAutoPostGuide } from '@/lib/campaigns'
 import { hasCampaignTemplate, usesSparkGate } from '@/lib/brevo'
 
-type Props = { searchParams: Promise<{ c?: string; classic?: string; spark?: string }> }
+type Props = { searchParams: Promise<{ c?: string; classic?: string; spark?: string; ig?: string | string[] }> }
 
 // `spark=1` (liens de /ressources) : un guide Auto-Post qui a son modèle Brevo s'ouvre dans la pop-up du site, même d'avant la bascule.
 const inSparkGate = (c: string, spark?: string) => usesSparkGate(c) || (spark === '1' && isAutoPostGuide(c) && hasCampaignTemplate(c))
@@ -25,6 +25,8 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
 export default async function CapturePage({ searchParams }: Props) {
   const params = await searchParams
   const campaign = params.c ?? 'default'
+  // Pseudo Instagram ajouté par FewChat au lien du DM : préremplit le champ « Pseudo », pour relier l'inscrit à sa conversation.
+  const handle = typeof params.ig === 'string' && /^[a-z0-9._]{1,30}$/i.test(params.ig) ? `@${params.ig}` : undefined
   const config = inSparkGate(campaign, params.spark) ? null : getCampaignConfig(campaign)
   // Une page Auto-Post sans mail à envoyer n'existe pas (site pas encore redéployé, modèle absent, adresse inventée).
   if (config && !hasCampaignTemplate(campaign)) notFound()
@@ -87,7 +89,7 @@ export default async function CapturePage({ searchParams }: Props) {
   // Toute ressource Spark, et tout guide Auto-Post créé depuis la bascule : pop-up par-dessus l'accueil, qui reste la page d'arrivée une fois le formulaire envoyé.
   return (
     <SiteShell>
-      <CaptureGate campaign={campaign} />
+      <CaptureGate campaign={campaign} handle={handle} />
       <HomeContent />
     </SiteShell>
   )

@@ -6,14 +6,15 @@ import PhoneInput from '@/components/shared/PhoneInput'
 import { DEFAULT_PHONE_COUNTRY } from '@/lib/phone-country-codes'
 import { getCampaignConfig, redirectUrl } from '@/lib/campaigns'
 
-export default function CaptureForm({ campaign, onDone }: { campaign: string; onDone?: () => void }) {
+// `handle` : pseudo Instagram déjà connu (lien du DM FewChat, `?ig=`), prérempli et modifiable.
+export default function CaptureForm({ campaign, onDone, handle = '' }: { campaign: string; onDone?: () => void; handle?: string }) {
   // `onDone` = formulaire dans la pop-up Spark : jamais la page ni la redirection Auto-Post.
   const config = onDone ? null : getCampaignConfig(campaign)
   const [firstName, setFirstName] = useState('')
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [dialCode, setDialCode] = useState(DEFAULT_PHONE_COUNTRY.dial)
-  const [socialHandle, setSocialHandle] = useState('')
+  const [socialHandle, setSocialHandle] = useState(handle)
   const [website, setWebsite] = useState('')
   const [consent, setConsent] = useState(false)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')

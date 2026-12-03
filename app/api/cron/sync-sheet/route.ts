@@ -97,13 +97,14 @@ export async function GET(request: NextRequest) {
   const sheetRows = await readSheet(token)
 
   // Map email (lowercase) → { row (1-based), campaigns, unsub, phone, firstName }
-  const sheetMap = new Map<string, { row: number; campaigns: string; unsub: string; phone: string; firstName: string }>()
+  const sheetMap = new Map<string, { row: number; campaigns: string; handle: string; unsub: string; phone: string; firstName: string }>()
   sheetRows.forEach((r, i) => {
     const email = (r[0] ?? '').toLowerCase().trim()
     if (!email || email === 'email') return
     sheetMap.set(email, {
       row: i + 1,
       campaigns: r[1] ?? '',
+      handle: r[2] ?? '',
       unsub: r[5] ?? '',
       phone: r[6] ?? '',
       firstName: r[7] ?? '',
@@ -134,6 +135,11 @@ export async function GET(request: NextRequest) {
     // Backfill : téléphone/prénom/campagnes ajoutés ou modifiés après le premier import du contact
     if (campaigns !== existing.campaigns) {
       flagUpdates.push({ range: `${SHEET_TAB}!B${existing.row}`, values: [[campaigns]] })
+      rowChanged = true
+    }
+    // Pseudo arrivé après coup : seulement si la case est vide, jamais par-dessus une valeur du Sheet
+    if (s.social_handle && !existing.handle.trim()) {
+      flagUpdates.push({ range: `${SHEET_TAB}!C${existing.row}`, values: [[s.social_handle]] })
       rowChanged = true
     }
     if (phone !== existing.phone) {

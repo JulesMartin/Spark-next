@@ -73,3 +73,7 @@ URL : `/dashboard/leads` (protégé par Supabase auth)
 - Tableau : Email · Campagne · Date d'inscription
 - Stats par campagne en haut (nb d'inscrits)
 - Trié par date décroissante
+
+## Pseudo Instagram prérempli (`?ig=`, 03/12/2026)
+
+Les boutons des DM FewChat passent par `/f/<envoi>/<bouton>` (FewChat, `withHandle` dans `src/flows.ts`), qui ajoute `&ig=<pseudo>` aux liens `jules-api.com/capture`. La page vérifie le format et préremplit le champ « Pseudo » de la pop-up Spark (modifiable). Enregistré dans `social_handle` comme d'habitude : le board relie ainsi l'inscrit et son téléphone à sa conversation. `sync-sheet` complète aussi la colonne C quand elle est vide (jamais par-dessus une valeur). Les pages Auto-Post d'avant la bascule n'ont pas ce champ : `ig` y est ignoré.
