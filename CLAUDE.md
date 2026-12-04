@@ -32,7 +32,7 @@
 /devenir-invite          → Formulaire candidature invité
 /prompts-ia              → redirigé vers /#communaute (lead magnet « 233 prompts » retiré le 19/11/2026)
 /capture?c=[slug]        → Page de capture générique par campagne
-/ressources              → Lien en bio (TikTok) : aperçu vidéo + bouton de chaque guide ; liste tenue par le studio Auto-Post sur Vercel Blob (`lib/ressources.ts`). Liens en `&spark=1` : pop-up du site même pour les guides d'avant la bascule
+/ressources              → Lien en bio (TikTok) : aperçu vidéo + bouton de chaque guide ; liste tenue par le studio Auto-Post sur Vercel Blob (`lib/ressources.ts`).
 /studio                  → Sanity Studio embarqué (Next.js route)
 /reserver                → Prise d'appel : calendrier cal.com intégré, relances n8n, suivi PostHog (voir `DOCUMENTATION/RDV_CALCOM.md`)
 /skool                   → Liste d'attente Claude to Client (style du hub, CSS isolé `app/skool/skool.css`, réglages dans `lib/waitlist.ts`)
@@ -130,7 +130,7 @@ Config dans `lib/brevo.ts`.
 
 **`CAMPAIGN_TEMPLATES`** : mappe un slug de campagne → ID template Brevo. Ajouter une ligne ici pour chaque nouvelle campagne.
 
-**Slugs en `-ap`** : guides créés depuis le studio Auto-Post (n8n ajoute la ligne). Page Auto-Post, redirection vers la landing, séquence de bienvenue (`lib/campaigns.ts`) ; 404 sans modèle Brevo. Slug : 50 caractères au plus (`sanitizeCampaign`).
+**Slugs en `-ap`** : guides créés depuis le studio Auto-Post (n8n ajoute la ligne). Pop-up Spark par-dessus l'accueil (`usesSparkGate`, `lib/brevo.ts`), séquence de bienvenue ; 404 sans modèle Brevo. Slug : 50 caractères au plus (`sanitizeCampaign`).
 
 ```ts
 const CAMPAIGN_TEMPLATES: Record<string, number> = {
@@ -183,6 +183,8 @@ Utilisé uniquement pour `/api/candidature`. Envoie un email de notification à 
 **Schema document `post`** : `_type`, `title`, `slug` (object), `excerpt`, `body` (markdown texte), `tags`, `youtubeUrl`, `coverImageUrl` (calculée auto depuis youtubeUrl), `publishedAt`, `status` (`draft` | `published`).
 
 Les drafts sont créés par le script `scripts/create-sanity-post.mjs` via le workflow "publie [url]". L'utilisateur publie manuellement depuis Sanity Studio. Ne jamais créer de doublon de slug.
+
+**Articles automatiques** (`scripts/blog-auto`, launchd `com.spark.blog`, chaque jour à 9 h 10 sur le Mac de Jules) : 1 brouillon par jour tiré des vidéos, arrêt à 5 brouillons en attente. Lance le code du dossier `spark-next` tel qu'il est checkouté. Voir `DOCUMENTATION/BLOG_AUTO.md`.
 
 ---
 
@@ -298,6 +300,8 @@ NEXT_PUBLIC_SANITY_DATASET       # production
 SANITY_API_TOKEN
 NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN  # phc_vm5u… (projet « Default project » 317893) ; type Config sur Vercel, pas Sensitive
 NEXT_PUBLIC_POSTHOG_HOST           # https://eu.i.posthog.com
+BLOG_PUBLICATION                   # optionnel — `auto` : articles automatiques programmés à 17 h au lieu du brouillon (éteint)
+BLOG_PAYANT                        # optionnel — `oui` : treg (Instagram) et Pangram (PANGRAM_API_KEY) pour scripts/blog-auto (éteint)
 ```
 
 ---

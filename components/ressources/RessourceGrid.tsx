@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react'
 import type { Ressource } from '@/lib/ressources'
 
-// L'aperçu de chaque vidéo (une seule lue à la fois) et un bouton vers sa capture. `spark=1` : la pop-up du site, jamais la landing Auto-Post.
+// L'aperçu de chaque vidéo (une seule lue à la fois) et un bouton vers sa capture.
 export default function RessourceGrid({ items }: { items: Ressource[] }) {
   return (
     <div className="res-grid">
@@ -34,7 +34,7 @@ function Card({ item, n }: { item: Ressource; n: number }) {
           </button>
         )}
       </div>
-      <a className="btn solid" href={`/capture?c=${item.slug}&spark=1`} aria-label={`Récupérer le guide de la vidéo ${n}`}>Récupérer le guide</a>
+      <a className="btn solid" href={`/capture?c=${item.slug}`} aria-label={`Récupérer le guide de la vidéo ${n}`}>Récupérer le guide</a>
     </article>
   )
 }

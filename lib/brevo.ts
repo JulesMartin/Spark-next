@@ -265,12 +265,9 @@ export function hasCampaignTemplate(campaign: string): boolean {
   return Object.hasOwn(CAMPAIGN_TEMPLATES, campaign) && CAMPAIGN_TEMPLATES[campaign] > 0
 }
 
-// Bascule du 30/11/2026 : tout guide « -ap » créé après le modèle 105 ouvre la pop-up Spark et arrive sur l'accueil.
-// Les guides d'avant gardent la landing Auto-Post. (n8n crée les modèles dans l'ordre, donc leur numéro ne fait que monter.)
-const LAST_AUTO_POST_LANDING_TEMPLATE = 105
-
+// Tout guide « -ap » qui a son modèle Brevo ouvre la pop-up Spark et arrive sur l'accueil (depuis le 03/12/2026, anciens guides compris).
 export function usesSparkGate(campaign: string): boolean {
-  return campaign.endsWith('-ap') && (CAMPAIGN_TEMPLATES[campaign] ?? 0) > LAST_AUTO_POST_LANDING_TEMPLATE
+  return campaign.endsWith('-ap') && hasCampaignTemplate(campaign)
 }
 
 export async function sendCampaignEmail(email: string, campaign: string): Promise<boolean> {

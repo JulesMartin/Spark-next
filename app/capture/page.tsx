@@ -3,18 +3,15 @@ import CaptureForm from '@/components/capture/CaptureForm'
 import CaptureGate from '@/components/capture/CaptureGate'
 import HomeContent from '@/components/public/HomeContent'
 import SiteShell from '@/components/public/SiteShell'
-import { notFound, redirect } from 'next/navigation'
-import { getCampaignConfig, isAutoPostGuide } from '@/lib/campaigns'
+import { notFound } from 'next/navigation'
+import { getCampaignConfig } from '@/lib/campaigns'
 import { hasCampaignTemplate, usesSparkGate } from '@/lib/brevo'
 
-type Props = { searchParams: Promise<{ c?: string; classic?: string; spark?: string; ig?: string | string[] }> }
-
-// `spark=1` (liens de /ressources) : un guide Auto-Post qui a son modèle Brevo s'ouvre dans la pop-up du site, même d'avant la bascule.
-const inSparkGate = (c: string, spark?: string) => usesSparkGate(c) || (spark === '1' && isAutoPostGuide(c) && hasCampaignTemplate(c))
+type Props = { searchParams: Promise<{ c?: string; ig?: string | string[] }> }
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
-  const { c, spark } = await searchParams
-  const config = c && inSparkGate(c, spark) ? null : getCampaignConfig(c)
+  const { c } = await searchParams
+  const config = c && usesSparkGate(c) ? null : getCampaignConfig(c)
   return {
     title: config ? `${config.title} — ${config.brand}` : 'Ressource gratuite · Spark',
     description: config?.lead ?? (config ? config.title : 'Reçois ta ressource gratuite directement dans ta boîte mail.'),
@@ -27,17 +24,9 @@ export default async function CapturePage({ searchParams }: Props) {
   const campaign = params.c ?? 'default'
   // Pseudo Instagram ajouté par FewChat au lien du DM : préremplit le champ « Pseudo », pour relier l'inscrit à sa conversation.
   const handle = typeof params.ig === 'string' && /^[a-z0-9._]{1,30}$/i.test(params.ig) ? `@${params.ig}` : undefined
-  const config = inSparkGate(campaign, params.spark) ? null : getCampaignConfig(campaign)
+  const config = usesSparkGate(campaign) ? null : getCampaignConfig(campaign)
   // Une page Auto-Post sans mail à envoyer n'existe pas (site pas encore redéployé, modèle absent, adresse inventée).
   if (config && !hasCampaignTemplate(campaign)) notFound()
-
-  // Les guides Auto-Post d'avant la bascule (`usesSparkGate`) s'ouvrent en pop-up par-dessus la landing (moins de visiteurs perdus entre les deux sites).
-  // `?classic=1` garde cette page ; CAPTURE_POPUP=0 la remet pour tout le monde.
-  if (config && isAutoPostGuide(campaign) && params.classic !== '1' && process.env.CAPTURE_POPUP !== '0') {
-    redirect(
-      `https://auto-post.jules-api.com/?c=${encodeURIComponent(campaign)}&utm_source=instagram&utm_medium=capture&utm_campaign=${encodeURIComponent(campaign)}`
-    )
-  }
 
   if (config) {
     // Pages Auto-Post : mêmes couleurs, polices et formes que la landing (auto-post.jules-api.com).
@@ -86,7 +75,7 @@ export default async function CapturePage({ searchParams }: Props) {
     )
   }
 
-  // Toute ressource Spark, et tout guide Auto-Post créé depuis la bascule : pop-up par-dessus l'accueil, qui reste la page d'arrivée une fois le formulaire envoyé.
+  // Toute ressource Spark et tout guide « -ap » : pop-up par-dessus l'accueil, qui reste la page d'arrivée une fois le formulaire envoyé.
   return (
     <SiteShell>
       <CaptureGate campaign={campaign} handle={handle} />
