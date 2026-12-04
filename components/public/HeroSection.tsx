@@ -36,7 +36,6 @@ export default function HeroSection() {
           <BookButton place="ouverture" label={CALL_LABEL} />
           <Link className="btn big i-go" href="/services">Voir comment ça marche</Link>
         </div>
-        <p className="hero-note in0" style={d(760)}>Un appel de 30 minutes en visio. Vous repartez avec la tâche à confier en premier.</p>
       </section>
       <DashboardDemo />
       <div className="strip">
