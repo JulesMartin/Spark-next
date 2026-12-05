@@ -26,6 +26,7 @@ function getApiKey() {
 // Map campaign slug → Brevo template ID
 // Add one line here for each new campaign
 const CAMPAIGN_TEMPLATES: Record<string, number> = {
+  'sellbird-l-agent-qui-prospecte-pour-toi-ap': 124,
   'ton-bureau-virtuel-d-agents-ia-ap': 123,
   '7-conseillers-ia-autour-de-ta-table-ap': 122,
   'ta-machine-marketing-avec-claude-ap': 111,
