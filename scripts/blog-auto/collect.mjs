@@ -18,7 +18,7 @@ export async function collect({ full = false } = {}) {
     try {
       s.words = (await transcript(s)).split(/\s+/).filter(Boolean).length
       if (!s.words) { delete s.words; s.tries = (s.tries ?? 0) + 1 }
-    } catch (e) { s.tries = (s.tries ?? 0) + 1; log('  texte indisponible', s.key, e.message.slice(0, 120)) }
+    } catch (e) { if (e.wait) continue; s.tries = (s.tries ?? 0) + 1; log('  texte indisponible', s.key, e.message.slice(0, 120)) }
     saveJson('inventory.json', inv)
   }
   saveJson('inventory.json', inv)

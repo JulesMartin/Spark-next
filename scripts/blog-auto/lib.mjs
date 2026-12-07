@@ -1,5 +1,5 @@
 // Socle de l'automatisation du blog : chemins, réglages, Sanity, Claude, sources vidéo.
-import { execFile } from 'node:child_process'
+import { execFile, execFileSync } from 'node:child_process'
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -8,14 +8,21 @@ import { fileURLToPath } from 'node:url'
 export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 export const HOME = join(homedir(), '.spark-blog')
 export const TRANSCRIPTS = join(HOME, 'transcripts')
+export const META = join(HOME, 'meta') // métadonnées YouTube en cache (remplies par l'agent du Mac quand yt-dlp manque ici)
 export const SITE = 'https://jules-api.com'
 export const CHANNEL = 'UCbfucDBGTg_qarA8qJpMe-A'
 export const INSTAGRAM = 'jules_api'
 mkdirSync(TRANSCRIPTS, { recursive: true })
+mkdirSync(META, { recursive: true })
+
+// yt-dlp absent (VPS) : les textes et métadonnées viennent du cache que le Mac envoie ; une vidéo sans texte attend, sans compter d'échec.
+export const YTDLP = (() => { try { execFileSync('yt-dlp', ['--version'], { stdio: 'ignore' }); return true } catch { return false } })()
 
 // .env.local lu ici, pas par le shell : l'adresse d'expéditeur contient des chevrons que zsh refuse.
+// Sur le VPS (deploy/spark-blog de mon-board), pas de .env.local : les réglages arrivent par l'environnement (/etc/spark-blog.env).
 export const env = { ...process.env }
-for (const line of readFileSync(join(REPO, '.env.local'), 'utf8').split('\n')) {
+const ENV_FILE = join(REPO, '.env.local')
+for (const line of existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8').split('\n') : []) {
   const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/)
   if (m && !env[m[1]]) env[m[1]] = m[2].replace(/^(['"])(.*)\1$/, '$2')
 }
@@ -126,6 +133,15 @@ export async function listYouTube() {
 }
 
 export async function youtubeMeta(id) {
+  const f = join(META, `${id}.json`)
+  if (existsSync(f)) return JSON.parse(readFileSync(f, 'utf8'))
+  if (!YTDLP) throw new Error('métadonnées pas encore envoyées par le Mac')
+  const meta = await youtubeMetaLive(id)
+  writeFileSync(f, JSON.stringify(meta))
+  return meta
+}
+
+async function youtubeMetaLive(id) {
   const m = JSON.parse(await run('yt-dlp', ['--no-warnings', '--skip-download', '-J', '--extractor-args', 'youtube:lang=fr', `https://www.youtube.com/watch?v=${id}`]))
   const s = Math.round(m.duration ?? 0)
   const d = m.upload_date
@@ -190,6 +206,7 @@ export async function transcript(src) {
   const f = join(TRANSCRIPTS, `${src.key.replace(':', '-')}.txt`)
   if (existsSync(f)) return readFileSync(f, 'utf8')
   if (src.key.startsWith('ig:') && !PAID) return ''
+  if (src.key.startsWith('yt:') && !YTDLP) throw Object.assign(new Error('texte pas encore envoyé par le Mac'), { wait: true })
   const text = src.key.startsWith('yt:') ? await youtubeTranscript(src.id) : await instagramTranscript(src.id)
   if (text) writeFileSync(f, text)
   return text

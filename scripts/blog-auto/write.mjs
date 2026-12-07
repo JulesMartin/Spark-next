@@ -74,7 +74,15 @@ ${STYLE}
 - Pas de tableau, d'image, de bloc de code clôturé ni de HTML. Une commande va en \`code\`.
 - Jamais de promesse de revenus, jamais « gratuit » pour la communauté Claude to Client. Pas d'invitation à commenter un mot-clé.
 - Le dernier paragraphe dit quoi faire maintenant, ce n'est pas un résumé. Ne renvoie pas vers la chaîne : la page le fait déjà.
-- Titres et descriptions : honnêtes, précis, sans accroche creuse.`
+- Titres et descriptions : honnêtes, précis, sans accroche creuse.
+
+## GEO : être cité par ChatGPT, Perplexity, Gemini et les AI Overviews (skills /geo et claude-seo, 07/12)
+- Chaque section ## s'ouvre sur 1 ou 2 phrases qui répondent seules à la question du titre, sans « ça », « il », « ce dernier » qui renvoient plus haut : le sujet est nommé (outil, méthode, nombre). Une IA doit pouvoir copier ces phrases telles quelles.
+- Quand un terme technique apparaît pour la première fois, définis-le en une phrase du type « X est … » ou « X sert à … ».
+- Des paragraphes qui tiennent debout seuls (40 à 120 mots), avec au moins un fait précis : nom exact, chiffre, prix, date, commande. Évite d'ouvrir un paragraphe par « Mais », « Et », « Du coup ».
+- Chiffres exacts plutôt que « beaucoup », « plusieurs » ; un chiffre de la recherche porte sa source en lien et, s'il bouge (prix, limites), le mois où il a été vérifié.
+- Les réponses de la FAQ commencent par la réponse elle-même (« Oui, … », « Non, … », « Compte 20 € par mois… »), pas par une reformulation de la question.
+- Ce que seul Jules apporte (son test, son chiffre, son avis, son erreur) est dit clairement et à la première personne : c'est ce qui rend l'article digne d'être cité plutôt qu'une page qui répète la documentation.`
 
 const draft = (ctx, previous, problems) => ask({
   system: WRITER, schema: ARTICLE,
