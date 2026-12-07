@@ -1,6 +1,9 @@
 export const SITE_URL = 'https://jules-api.com'
 export const SITE_NAME = 'Spark'
 
+// Image de partage par défaut (1200 × 630) : une page qui définit openGraph doit la remettre (Next remplace openGraph en entier).
+export const OG_IMAGE = { url: '/og.jpg', width: 1200, height: 630, alt: 'Le tableau de bord de Jules Martin (Spark) : tâches, audience, ventes et réseaux sur un seul écran' }
+
 export const AUTHOR = {
   '@type': 'Person',
   '@id': `${SITE_URL}/a-propos#jules`,

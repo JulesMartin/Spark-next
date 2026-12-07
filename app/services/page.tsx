@@ -7,7 +7,7 @@ import { BookButton, CALL_LABEL, SectionTitle } from '@/components/public/site-u
 
 export const metadata: Metadata = {
   alternates: { canonical: '/services' },
-  title: 'Tableau de bord sur mesure et automatisations, une tâche à la fois · Spark',
+  title: 'Tableau de bord et automatisations sur mesure · Spark',
   description: "On commence par la tâche qui vous coûte le plus d'heures. Je l'automatise, je la branche sur votre tableau de bord, puis on passe à la suivante.",
 }
 

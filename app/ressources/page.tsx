@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGE } from '@/lib/site'
 import RessourceGrid from '@/components/ressources/RessourceGrid'
 import SiteShell from '@/components/public/SiteShell'
 import { getRessources } from '@/lib/ressources'
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: `${title} · Spark`,
   description,
   alternates: { canonical: '/ressources' },
-  openGraph: { type: 'website', url: '/ressources', title, description },
+  openGraph: { type: 'website', url: '/ressources', title, description, images: [OG_IMAGE] },
 }
 
 export const revalidate = 60

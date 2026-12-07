@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { OG_IMAGE } from '@/lib/site'
 import SiteShell from '@/components/public/SiteShell'
 import BlogContent from '@/components/public/BlogContent'
 import { getPosts } from '@/lib/posts'
@@ -10,7 +11,7 @@ export const metadata: Metadata = {
   title: `${title} · Spark`,
   description,
   alternates: { canonical: '/blog' },
-  openGraph: { type: 'website', url: '/blog', title, description },
+  openGraph: { type: 'website', url: '/blog', title, description, images: [OG_IMAGE] },
 }
 
 export const revalidate = 60

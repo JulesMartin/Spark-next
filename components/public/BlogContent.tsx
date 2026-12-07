@@ -20,7 +20,7 @@ function FeaturedPost({ post }: { post: SanityPost }) {
   return (
     <Link className="feature rvb" href={`/blog/${post.slug.current}`} style={{ marginTop: 'var(--g8)' }}>
       <div className="media">
-        {img && <Image src={img} alt={post.title} fill sizes="(max-width: 960px) 100vw, 52vw" />}
+        {img && <Image src={img} alt={post.title} fill priority sizes="(max-width: 960px) 100vw, 52vw" />}
       </div>
       <div className="body">
         <span className="eyebrow">{kicker(post)}</span>

@@ -8,7 +8,8 @@ import { PostCard } from '@/components/public/BlogContent'
 import { SectionTitle, YOUTUBE_URL, formatDate } from '@/components/public/site-ui'
 import { coverOf, postTags, readTime } from '@/lib/blog'
 import { getPost, getPostDates, getRelated, modifiedAt, type FullPost } from '@/lib/posts'
-import { AUTHOR, PUBLISHER, SITE_URL, jsonLd } from '@/lib/site'
+import { extractFaq } from '@/lib/faq'
+import { AUTHOR, OG_IMAGE, PUBLISHER, SITE_URL, jsonLd } from '@/lib/site'
 
 export const revalidate = 60
 
@@ -42,9 +43,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       publishedTime: post.publishedAt,
       modifiedTime: modifiedAt(post),
       authors: [AUTHOR.url],
-      images: cover ? [cover] : undefined,
+      images: cover ? [cover] : [OG_IMAGE],
     },
-    twitter: { card: 'summary_large_image', title, description: post.excerpt, images: cover ? [cover] : undefined },
+    twitter: { card: 'summary_large_image', title, description: post.excerpt, images: [cover ?? OG_IMAGE.url] },
   }
 }
 
@@ -52,6 +53,7 @@ function structuredData(post: FullPost) {
   const url = `${SITE_URL}/blog/${post.slug.current}`
   const cover = coverOf(post)
   const v = post.video
+  const faq = extractFaq(post.body)
   return {
     '@context': 'https://schema.org',
     '@graph': [
@@ -67,6 +69,7 @@ function structuredData(post: FullPost) {
         author: AUTHOR,
         publisher: PUBLISHER,
         ...(cover && { image: cover }),
+        ...(postTags(post.tags).length > 0 && { keywords: postTags(post.tags).join(', ') }),
         ...(v && { video: { '@id': `${url}#video` } }),
       },
       {
@@ -87,6 +90,13 @@ function structuredData(post: FullPost) {
             uploadDate: v.uploadDate,
             embedUrl: `https://www.youtube.com/embed/${v.id}`,
             ...(v.duration && { duration: v.duration }),
+          }]
+        : []),
+      ...(faq.length
+        ? [{
+            '@type': 'FAQPage',
+            '@id': `${url}#faq`,
+            mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
           }]
         : []),
     ],
