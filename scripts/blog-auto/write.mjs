@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { AUTO, REPO, allPosts, ask, env, log, mutate, parisDay, parisSlot, transcript, youtubeMeta } from './lib.mjs'
 import { check, plain } from './checks.mjs'
 import { detect } from './detect.mjs'
+import { describe, realQueries } from './mots-cles.mjs'
 
 // Règles lues dans les fichiers à chaque passage : les modifier suffit à changer les prochains articles.
 const doc = (f) => readFileSync(join(REPO, 'DOCUMENTATION', f), 'utf8')
@@ -49,7 +50,7 @@ async function suggestions(seeds) {
 
 /* ── 3. Rédaction ── */
 const ARTICLE = obj({
-  keyword: { ...str, description: 'la recherche Google principale, 2 à 5 mots, choisie dans les suggestions si une convient' },
+  keyword: { ...str, description: 'la recherche Google principale, 2 à 5 mots, choisie dans les recherches réelles ou les suggestions si une convient' },
   title: str, seoTitle: { ...str, description: '35 à 60 caractères, mot-clé au début' },
   slug: str, excerpt: { ...str, description: '110 à 158 caractères' },
   body: { ...str, description: 'markdown : ##, ###, listes, **gras**, `code`, [liens]' },
@@ -201,6 +202,9 @@ export async function write(item, inv, { urgent = false, dry = false } = {}) {
 DATE DU JOUR : ${parisDay(Date.now())}
 
 SUGGESTIONS GOOGLE FRANCE\n${(await suggestions(item.seeds)).join('\n')}
+
+RECHERCHES RÉELLES PROCHES (Search Console, Bing, suggestions de la semaine : demande mesurée, à préférer pour le mot-clé et la FAQ)
+${realQueries({ about: [item.question, ...item.seeds], limit: 30 }).map((x) => `- ${x.q}${describe(x) ? ` (${describe(x)})` : ''}${x.covered ? ` [déjà visé par /blog/${x.covered}]` : ''}`).join('\n') || '(aucune)'}
 
 TEXTE DES VIDÉOS (parole de Jules, sous-titres automatiques)\n${text}
 

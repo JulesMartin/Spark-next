@@ -1,5 +1,6 @@
 import { allPosts, ask, log, readJson, saveJson, transcript } from './lib.mjs'
 import { collect } from './collect.mjs'
+import { describe, realQueries } from './mots-cles.mjs'
 
 const SYSTEM = `Tu es rédacteur en chef du blog de Jules Martin (vidéos sur Claude, les agents IA et l'automatisation, pour indépendants, créateurs et TPE français).
 Tu décides quels articles écrire à partir de ses vidéos. Le blog doit gagner en réputation auprès de Google : un article n'existe que s'il apprend quelque chose qu'un lecteur ne trouve pas déjà dans un autre article du blog.
@@ -11,6 +12,7 @@ Règles :
 - Si le sujet est déjà traité par un article existant ou déjà prévu, écarte la vidéo avec la raison « déjà couvert » (ou rattache-la à l'article prévu). Deux articles ne doivent jamais viser la même recherche Google.
 - Écarte : blagues et memes, publicités et partenariats rémunérés, listes d'attente et annonces des produits de Jules, offres expirées, rumeurs et fuites périmées, conseils qui contournent les conditions d'un service, vidéos sans contenu réel.
 - N'invente rien : le sujet et l'angle viennent des textes fournis.
+- « question » et « seeds » : si une des RECHERCHES RÉELLES fournies correspond au sujet de la vidéo, prends-la telle quelle (de préférence celle qui a le plus de demande et qu'aucun article ne vise). Ne déforme jamais un sujet pour coller à une recherche.
 Chaque clé de vidéo fournie doit apparaître exactement une fois, dans un article ou dans « skip ».`
 
 const SCHEMA = {
@@ -57,6 +59,9 @@ export async function plan(inv) {
     prompt: `ARTICLES DÉJÀ EN LIGNE OU PROGRAMMÉS\n${posts.map((x) => `- ${x.title} (${x.slug}) : ${x.excerpt ?? ''}`).join('\n')}
 
 ARTICLES DÉJÀ PRÉVUS\n${todo.map((a) => `- [${a.id}] ${a.subject} : ${a.question}`).join('\n') || '(aucun)'}
+
+RECHERCHES RÉELLES (Search Console, suggestions Google et YouTube, Bing ; aucun article ne les vise encore)
+${realQueries({ uncovered: true, limit: 120 }).map((x) => `- ${x.q}${describe(x) ? ` (${describe(x)})` : ''}`).join('\n') || '(réserve vide)'}
 
 VIDÉOS À CLASSER\n${items.join('\n\n')}`,
   })
