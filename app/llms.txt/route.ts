@@ -23,6 +23,8 @@ export async function GET() {
     line('Réserver un appel', `${SITE_URL}/reserver`),
     line('Guides gratuits', `${SITE_URL}/ressources`, 'les guides qui accompagnent les vidéos'),
     line('Blog', `${SITE_URL}/blog`, 'guides IA testés en vidéo'),
+    line('Texte complet de tous les articles', `${SITE_URL}/llms-full.txt`),
+    line('Flux RSS du blog', `${SITE_URL}/blog/feed.xml`),
     '',
     '## Articles du blog',
     ...posts.map((p) => line(p.title, `${SITE_URL}/blog/${p.slug.current}`, p.excerpt?.replace(/\s+/g, ' ').trim())),

@@ -4,6 +4,7 @@ import SiteShell from '@/components/public/SiteShell'
 import ServicesOffers from '@/components/public/ServicesOffers'
 import AutomationDemo from '@/components/public/AutomationDemo'
 import { BookButton, CALL_LABEL, SectionTitle } from '@/components/public/site-ui'
+import { PUBLISHER, SITE_URL, faqLd, jsonLd } from '@/lib/site'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/services' },
@@ -40,9 +41,30 @@ const FAQ: { q: string; a: string }[] = [
   { q: 'Mes outils sont-ils compatibles ?', a: 'On le vérifie pendant l’appel.' },
 ]
 
+const URL = `${SITE_URL}/services`
+const pageData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'Service',
+      '@id': `${URL}#service`,
+      name: 'Tableau de bord sur mesure et automatisation des tâches répétitives',
+      serviceType: 'Automatisation des processus',
+      description: "On commence par la tâche qui coûte le plus d'heures : elle est automatisée et branchée sur le tableau de bord de l'entreprise, puis on passe à la suivante. Mise en place en deux semaines à un mois, prix fixé avant tout travail, maintenance mensuelle.",
+      provider: { '@id': PUBLISHER['@id'] },
+      areaServed: 'FR',
+      availableLanguage: 'fr',
+      audience: { '@type': 'BusinessAudience', name: 'Indépendants et TPE' },
+      url: URL,
+    },
+    faqLd(URL, FAQ),
+  ],
+}
+
 export default function ServicesPage() {
   return (
     <SiteShell>
+      <script type="application/ld+json" dangerouslySetInnerHTML={jsonLd(pageData)} />
       <section className="intro">
         <h1 className="in0" style={d(140)}>Un tableau de bord qui grandit avec votre entreprise</h1>
         <p className="lead in0" style={d(300)}>
