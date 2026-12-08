@@ -1,13 +1,14 @@
-// Veille des mots-clés de la niche, une fois par semaine (gratuit, sans IA). Sur le VPS : spark-mots-cles.timer (mon-board, deploy/spark-blog).
+// Veille des mots-clés de la niche, chaque matin (gratuit, sans IA ; compte rendu au board une fois par semaine). Sur le VPS : spark-mots-cles.timer (mon-board, deploy/spark-blog).
 // Trois sources, toutes gratuites :
 //   1. Google Search Console (API, compte de service en lecture seule) : les vraies recherches où jules-api.com apparaît déjà.
 //   2. Suggestions Google France et YouTube : chaque amorce + « a » à « z » et « comment / pourquoi / quel… ».
 //   3. Bing Webmaster Tools (API, clé gratuite) : recherches du site sur Bing et volume Bing des meilleures recherches.
 // Tout va dans ~/.spark-blog/mots-cles.json (la réserve). plan.mjs et write.mjs y prennent les recherches réelles ;
-// le compte rendu de la semaine part en tâche dans le board (BOARD_API_TOKEN).
+// le compte rendu part en tâche dans le board une fois par semaine (BOARD_API_TOKEN), une alerte au plus tous les 3 jours si une source casse.
 //
 //   node scripts/blog-auto/mots-cles.mjs           veille + tâche dans le board
 //   node scripts/blog-auto/mots-cles.mjs --dry     veille, compte rendu affiché, pas de tâche (la réserve est quand même mise à jour)
+//   node scripts/blog-auto/mots-cles.mjs --rapport le compte rendu part au board même si celui de la semaine est déjà parti
 //   node scripts/blog-auto/mots-cles.mjs --rapide  3 amorces seulement (essai)
 //
 // Réglages (environnement) : GSC_SERVICE_ACCOUNT_B64 (fichier JSON du compte de service, en base64),
@@ -26,7 +27,11 @@ const DEFAULT_SEEDS = [
   'prospection ia', 'ia instagram', 'créer une application avec l\'ia', 'vibe coding', 'agent vocal ia',
 ]
 const QUESTION_WORDS = ['comment', 'pourquoi', 'quel', 'quelle', 'combien', 'est-ce que']
-const SEEDS_PER_RUN = 14
+// Tous les jours : 2 amorces (14 par semaine, comme avant) et 6 volumes Bing, pour ne pas se faire limiter par Google.
+const SEEDS_PER_RUN = 2
+const BING_VOLUMES_PER_RUN = 6
+const REPORT_EVERY = 6.5 * DAY
+const ALERT_EVERY = 3 * DAY
 const STOP = new Set('a au aux avec ce ces dans de des du en et est il la le les leur mon ma mes ne ou par pas pour qu que qui sa se ses son sur ta te tes ton un une vs avec sans plus comment pourquoi quel quelle quels quelles combien est-ce faire fait'.split(' '))
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const day = (t = Date.now()) => new Date(t).toISOString().slice(0, 10)
@@ -179,7 +184,7 @@ export const describe = (o) => [
   o.src?.length && `vue dans ${o.src.filter((s) => s !== 'gsc' && s !== 'bing').join(' + ') || 'les données du site'}`,
 ].filter(Boolean).join(' · ')
 
-function score(o) {
+export function score(o) {
   let s = 0
   if (o.gsc) s += 10 + Math.log2(1 + o.gsc.impr) * 4 + (o.gsc.pos > 7 && o.gsc.pos < 30 ? 6 : 0)
   if (o.bing?.vol) s += Math.log2(1 + o.bing.vol) * 3
@@ -192,7 +197,7 @@ function score(o) {
 }
 
 /* ── Passage ──────────────────────────────────────────── */
-export async function veille({ dry = false, rapide = false } = {}) {
+export async function veille({ dry = false, rapide = false, rapport = false } = {}) {
   let pool
   try { pool = readJson(FILE, { q: {}, seeds: {} }) } catch { pool = { q: {}, seeds: {} } } // illisible : on repart de zéro
   pool.q ??= {}; pool.seeds ??= {}
@@ -227,7 +232,7 @@ export async function veille({ dry = false, rapide = false } = {}) {
   const fresh = new Set()
   breaker.until = Date.now() + 25 * 60_000
   for (const seed of pick) {
-    if (breaker.open) { notes.push(`Suggestions : arrêtées par Google après ${Object.keys(pool.seeds).filter((k) => pool.seeds[k] === today).length} amorce(s) ; la suite la semaine prochaine.`); break }
+    if (breaker.open) { notes.push(`Suggestions : arrêtées par Google après ${Object.keys(pool.seeds).filter((k) => pool.seeds[k] === today).length} amorce(s) ; la suite demain.`); break }
     const found = await expand(seed)
     const hits = {}
     for (const src of ['google', 'youtube']) for (const [q, n] of found[src]) { if (!pool.q[q]) fresh.add(q); add(q, src); hits[q] = (hits[q] ?? 0) + n }
@@ -242,9 +247,9 @@ export async function veille({ dry = false, rapide = false } = {}) {
     try {
       for (const o of Object.values(pool.q)) if (o.bing) delete o.bing.impr
       for (const [q, d] of Object.entries(await bingSiteQueries())) { const o = add(q, 'bing'); if (o) o.bing = { ...o.bing, impr: d.impr } }
-      // Volume Bing des recherches les mieux placées qui n'en ont pas (ou plus de 60 jours) : 40 par semaine au plus.
+      // Volume Bing des recherches les mieux placées qui n'en ont pas (ou plus de 60 jours) : 6 par jour au plus.
       const todo = Object.entries(pool.q).filter(([, o]) => !o.bing?.volAt || Date.parse(o.bing.volAt) < Date.now() - 60 * DAY)
-        .sort((a, b) => score(b[1]) - score(a[1])).slice(0, 40)
+        .sort((a, b) => score(b[1]) - score(a[1])).slice(0, BING_VOLUMES_PER_RUN)
       for (const [q, o] of todo) {
         o.bing = { ...o.bing, vol: await bingVolume(q), volAt: today }
         await sleep(300)
@@ -261,21 +266,38 @@ export async function veille({ dry = false, rapide = false } = {}) {
     if (!o.gsc && !o.bing?.impr && Date.parse(o.last) < Date.now() - 120 * DAY) delete pool.q[q]
   }
   pool.updated = new Date().toISOString()
+  // Le premier passage quotidien compte comme le rapport déjà envoyé (la veille hebdo vient de partir).
+  pool.reportAt ??= pool.updated
   // Écrit à côté puis renommé : plan.mjs ne lit jamais une réserve à moitié écrite.
-  writeFileSync(join(HOME, `${FILE}.tmp`), JSON.stringify(pool))
-  renameSync(join(HOME, `${FILE}.tmp`), join(HOME, FILE))
+  const save = () => {
+    writeFileSync(join(HOME, `${FILE}.tmp`), JSON.stringify(pool))
+    renameSync(join(HOME, `${FILE}.tmp`), join(HOME, FILE))
+  }
+  save()
 
-  const report = buildReport(pool, fresh, notes)
-  if (!dry) await toBoard(report)
+  const report = buildReport(pool, notes)
+  if (dry) return report
+  // Compte rendu : une fois par semaine. Les autres jours, rien, sauf une source qui casse (au plus tous les 3 jours).
+  const broken = notes.filter((n) => !/pas encore branché|arrêtées par Google|aucune nouvelle recherche/.test(n))
+  if (rapport || Date.now() - Date.parse(pool.reportAt) >= REPORT_EVERY) {
+    await toBoard('Lire les mots-clés de la semaine', report)
+    pool.reportAt = new Date().toISOString()
+    save()
+  } else if (broken.length && Date.now() - Date.parse(pool.alertAt ?? 0) >= ALERT_EVERY) {
+    await toBoard('Veille des mots-clés : une source ne répond plus', `${broken.join('\n')}\n\nLe blog continue avec la réserve existante. Journal : ssh vps spark-blog mots-cles journal`)
+    pool.alertAt = new Date().toISOString()
+    save()
+  }
   return report
 }
 
-function buildReport(pool, fresh, notes) {
+function buildReport(pool, notes) {
   const all = Object.entries(pool.q).map(([q, o]) => ({ q, ...o, score: score(o) }))
   const line = (x) => `- ${x.q} (${describe(x)}${x.gsc?.page ? ` · page ${x.gsc.page}` : ''}${x.covered ? ` · article ${x.covered}` : ''})`
   const close = all.filter((x) => x.gsc && x.gsc.pos > 7 && x.gsc.pos <= 30 && x.gsc.impr >= 3).sort((a, b) => b.gsc.impr - a.gsc.impr).slice(0, 10)
   const noPage = all.filter((x) => (x.gsc || x.bing?.impr) && !x.covered && !close.includes(x)).sort((a, b) => b.score - a.score).slice(0, 10)
-  const niche = all.filter((x) => fresh.has(x.q) && !x.covered).sort((a, b) => b.score - a.score).slice(0, 20)
+  const week = Date.now() - 7 * DAY
+  const niche = all.filter((x) => Date.parse(x.first) >= week && (x.src.includes('google') || x.src.includes('youtube')) && !x.covered).sort((a, b) => b.score - a.score).slice(0, 20)
   const bingTop = all.filter((x) => x.bing?.vol && !x.covered).sort((a, b) => b.bing.vol - a.bing.vol).slice(0, 8)
   const parts = [
     `Réserve : ${all.length} recherches (${all.filter((x) => x.gsc).length} Search Console, ${all.filter((x) => x.bing?.vol).length} avec volume Bing, ${all.filter((x) => !x.covered).length} sans article).`,
@@ -285,17 +307,26 @@ function buildReport(pool, fresh, notes) {
   if (noPage.length) parts.push('', 'Tu apparais déjà dessus, sans article dédié', ...noPage.map(line))
   if (niche.length) parts.push('', 'Nouvelles recherches de la niche cette semaine (Google / YouTube)', ...niche.map(line))
   if (bingTop.length) parts.push('', 'Plus gros volumes Bing sans article', ...bingTop.map(line))
+  // Ce que le blog en a fait (plan.json, écrit par run.mjs) : articles lancés par les données, recherches sans vidéo pour y répondre.
+  let p = { articles: [], data: {} }
+  try { p = readJson('plan.json', p) } catch {}
+  const made = (p.articles ?? []).filter((a) => a.from === 'data' && a.added >= week)
+  if (made.length) parts.push('', 'Articles lancés cette semaine à partir des recherches', ...made.map((a) => `- « ${a.question} » → ${a.subject} (${a.state === 'done' ? `écrit${a.slug ? ` : /blog/${a.slug}` : ''}` : a.state === 'rejected' ? 'refusé par les contrôles' : 'à écrire'})`))
+  const noVideo = Object.entries(p.data?.no ?? {}).filter(([q]) => !pool.q[q]?.covered).map(([q, o]) => ({ q, ...pool.q[q], why: o.why })).sort((a, b) => score(b) - score(a)).slice(0, 10)
+  if (noVideo.length) parts.push('', 'Demandées, mais aucune vidéo n\'y répond : idées de vidéo', ...noVideo.map((x) => `- ${x.q}${describe(x) ? ` (${describe(x)})` : ''}`))
+  const refreshed = Object.entries(p.refresh ?? {}).filter(([, r]) => Date.parse(r.at) >= week)
+  if (refreshed.length) parts.push('', 'Articles renforcés cette semaine (FAQ ajoutée pour une recherche presque en 1re page)', ...refreshed.map(([slug, r]) => `- /blog/${slug} : ${r.queries.join(', ')}`))
   if (notes.length) parts.push('', ...notes.map((n) => `À noter : ${n}`))
-  parts.push('', 'Détail : ~/.spark-blog/mots-cles.json sur le VPS (ssh vps spark-blog mots-cles).')
+  parts.push('', 'Veille quotidienne (7 h 40), compte rendu le lundi. Détail : ~/.spark-blog/mots-cles.json sur le VPS (ssh vps spark-blog mots-cles).')
   return parts.join('\n').slice(0, 4000)
 }
 
-async function toBoard(notes) {
+async function toBoard(text, notes) {
   if (!env.BOARD_API_TOKEN) return log('Mots-clés : pas de BOARD_API_TOKEN, compte rendu non envoyé')
   const r = await fetch(`${env.BOARD_URL || 'http://127.0.0.1:3020'}/api/agent/tasks`, {
     method: 'POST',
     headers: { authorization: `Bearer ${env.BOARD_API_TOKEN}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ text: 'Lire les mots-clés de la semaine', notes }),
+    body: JSON.stringify({ text, notes }),
     signal: AbortSignal.timeout(30_000),
   })
   if (!r.ok) throw new Error(`le board répond ${r.status}`)
@@ -303,6 +334,6 @@ async function toBoard(notes) {
 }
 
 if (process.argv[1]?.endsWith('mots-cles.mjs')) {
-  const r = await veille({ dry: process.argv.includes('--dry'), rapide: process.argv.includes('--rapide') })
+  const r = await veille({ dry: process.argv.includes('--dry'), rapide: process.argv.includes('--rapide'), rapport: process.argv.includes('--rapport') })
   console.log(r)
 }

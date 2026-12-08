@@ -6,7 +6,8 @@ import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 export const REPO = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
-export const HOME = join(homedir(), '.spark-blog')
+// SPARK_BLOG_HOME : un autre dossier de données (essais sur une copie, sans toucher à la vraie file).
+export const HOME = process.env.SPARK_BLOG_HOME || join(homedir(), '.spark-blog')
 export const TRANSCRIPTS = join(HOME, 'transcripts')
 export const META = join(HOME, 'meta') // métadonnées YouTube en cache (remplies par l'agent du Mac quand yt-dlp manque ici)
 export const SITE = 'https://jules-api.com'

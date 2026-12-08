@@ -12,9 +12,25 @@
 
 ## Veille des mots-clés (`mots-cles.mjs`, 07/12/2026)
 
-- Le lundi à 7 h 40 sur le VPS (`spark-mots-cles.timer`, installé par `deploy/spark-blog` de mon-board), gratuit, sans IA.
+- **Chaque jour** à 7 h 40 sur le VPS (`spark-mots-cles.timer`, installé par `deploy/spark-blog` de mon-board), gratuit, sans IA (08/12 : avant, le lundi seulement). Search Console et Bing à chaque passage ; suggestions 2 amorces par jour et 6 volumes Bing par jour (Google limite les serveurs).
 - Sources : **Search Console** (compte de service, lecture seule, `GSC_SERVICE_ACCOUNT_B64`), **suggestions Google France et YouTube** (amorces + « a » à « z » et « comment / pourquoi / quel… », 14 amorces par semaine en tournant, coupe-circuit si Google limite), **Bing Webmaster Tools** (`BING_WEBMASTER_API_KEY` : recherches du site et volume Bing de 40 recherches par semaine). Sans clé, la source est sautée et le compte rendu le dit.
 - Réserve : `~/.spark-blog/mots-cles.json` (écrite d'un coup, jamais à moitié). Amorces : `DEFAULT_SEEDS`, ou `~/.spark-blog/mots-cles-graines.json`, + les amorces des articles prévus + les meilleures recherches Search Console.
 - Branchements : `plan.mjs` reçoit les 120 meilleures recherches sans article (pour `question` et `seeds` des **nouvelles** vidéos) ; `write.mjs` reçoit les 30 recherches réelles les plus proches du sujet (mot-clé, FAQ). Les articles déjà prévus gardent leur recherche visée.
-- Compte rendu : tâche « Lire les mots-clés de la semaine » dans le board (presque en 1re page, recherches sans article, nouveautés de la niche, volumes Bing).
+- Compte rendu : tâche « Lire les mots-clés de la semaine » dans le board **le lundi seulement** (`reportAt` dans la réserve ; `--rapport` pour forcer) : presque en 1re page, recherches sans article, nouveautés de la semaine, volumes Bing, articles lancés par les recherches, recherches sans vidéo (idées de vidéo), articles renforcés. Les autres jours, une alerte au plus tous les 3 jours si Search Console ou Bing casse.
 - `node scripts/blog-auto/mots-cles.mjs [--dry] [--rapide]`.
+
+## Articles lancés par les données (`donnees.mjs`, 08/12/2026)
+
+- Dans `run.mjs`, après `plan`, une fois par jour : les 15 recherches les mieux notées de la réserve qui ont une **demande mesurée** (Search Console hors pages du blog, volume ou impressions Bing, ou Google + YouTube à la fois), qu'aucun article en ligne, programmé **ou prévu** ne vise, et pas déjà refusées depuis moins de 30 jours.
+- Pour chacune, les vidéos qui en parlent sont trouvées **sans IA** (mots de la recherche dans le titre et les sous-titres, « Cloud » lu comme Claude ; vidéos écartées comme « déjà couvert » acceptées). Puis **un** appel Claude (Sonnet) sur 6 recherches au plus : article seulement si la parole de Jules y répond vraiment, sinon raison.
+- Au plus 2 articles lancés par jour, pas de nouveau si 3 attendent. Ils ont `from: 'data'` et la recherche telle quelle en `question` ; `write.mjs` les écrit comme les autres (même recherche web, contrôles, relecture).
+- Ordre de la file : nouveautés d'abord, puis **en alternance** un article tiré des recherches et un tiré des vidéos.
+- Recherches sans vidéo : `plan.json` → `data.no`, listées le lundi comme **idées de vidéo**.
+- `node scripts/blog-auto/donnees.mjs --dry` : recherches retenues et vidéos trouvées, sans Claude.
+
+## Renforcement des articles (`renforcer.mjs`, 08/12/2026) — coupé par défaut
+
+- `BLOG_RENFORCER=oui` (sur le VPS : `spark-blog renforcer oui`). Modifie des articles **en ligne**.
+- Un article affiché par Google en position 4 à 30 (2 impressions au moins sur 28 jours) sur une recherche qu'aucun de ses titres ne traite reçoit, à la fin de sa FAQ, une réponse à 3 de ces recherches au plus : tirée de l'article et de la vidéo seulement, relue par un second appel (affirmation sans trace = refus). Un article par jour, pas deux fois le même en 30 jours (`plan.json` → `refresh`).
+- `node scripts/blog-auto/renforcer.mjs --dry` : montre les réponses, ne modifie rien.
+- Essais sur une copie : `SPARK_BLOG_HOME=<dossier>` remplace `~/.spark-blog`.

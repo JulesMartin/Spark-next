@@ -10,6 +10,8 @@ import { AUTO, HOME, SITE, allPosts, env, log, readJson, saveJson } from './lib.
 import { collect } from './collect.mjs'
 import { plan } from './plan.mjs'
 import { queue, write } from './write.mjs'
+import { fromData } from './donnees.mjs'
+import { reinforce } from './renforcer.mjs'
 
 const BUFFER = 14
 const MAX_DRAFTS = 5
@@ -59,10 +61,18 @@ async function main() {
     if (waiting >= MAX_DRAFTS) return log(`${waiting} brouillons attendent une relecture : rien à écrire.`)
     const inv = await collect()
     const p = await plan(inv).catch((e) => (errors.push(`plan : ${e.message}`), readJson('plan.json', { articles: [], skip: {} })))
+    // Recherches réelles demandées et sans article → articles tirés des vidéos qui y répondent (une fois par jour).
+    // Une limite de Claude ici ne bloque pas l'article du jour : on passe.
+    await fromData(inv, p, { dry: arg('dry') }).catch((e) => errors.push(`recherches : ${e.message}`))
+    // Articles presque en 1re page : réponse ajoutée à la FAQ (BLOG_RENFORCER=oui, sinon rien).
+    if (!arg('dry')) await reinforce(inv, p).catch((e) => errors.push(`renforcement : ${e.message}`))
     const todo = p.articles.filter((a) => a.state === 'todo')
-    // Les vidéos longues récentes d'abord, puis les sujets les plus utiles.
+    // Les nouveautés d'abord ; puis, en alternance, un article tiré des recherches et un article tiré des vidéos ;
+    // puis les vidéos longues, puis les sujets les plus utiles.
     const long = (a) => a.sources.some((k) => inv[k] && !inv[k].short)
-    todo.sort((a, b) => !!b.urgent - !!a.urgent || long(b) - long(a) || b.value - a.value || b.added - a.added)
+    const last = p.articles.filter((a) => a.state === 'done').sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0]
+    const turn = (a) => (a.from === 'data') === (last?.from !== 'data')
+    todo.sort((a, b) => !!b.urgent - !!a.urgent || turn(b) - turn(a) || long(b) - long(a) || b.value - a.value || b.added - a.added)
 
     let n = 0
     for (const item of todo) {
