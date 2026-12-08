@@ -1,19 +1,14 @@
 import Link from 'next/link'
 import type { CSSProperties } from 'react'
-import { App, Logo, logoLabel, type LogoName } from './app-icons'
+import { Logo, logoLabel, type LogoName } from './app-icons'
 import DashboardDemo from './DashboardDemo'
 import { BookButton, CALL_LABEL } from './site-ui'
 
 const d = (ms: number) => ({ '--d': ms }) as CSSProperties
 
-// Logos glissés dans le titre : ils écartent les mots, puis changent à tour de rôle.
-function Chip({ icons, at }: { icons: LogoName[]; at: number }) {
-  return (
-    <span className="chip" style={d(at)} aria-hidden="true">
-      {icons.map((n, k) => <App key={n} name={n} style={{ '--k': k } as CSSProperties} />)}
-    </span>
-  )
-}
+// Vidéo de présentation (YouTube), affichée comme celle de la landing Auto-Post : grand cadre 16:9 sous le titre.
+const VIDEO_ID = 'k4i2jn3xOMk'
+const VIDEO_SRC = `https://www.youtube-nocookie.com/embed/${VIDEO_ID}?rel=0&modestbranding=1&playsinline=1&cc_load_policy=0&hl=fr&iv_load_policy=3`
 
 const TOOLS: LogoName[][] = [
   ['mail', 'cal', 'notion', 'slack', 'bill'],
@@ -23,16 +18,18 @@ const TOOLS: LogoName[][] = [
 export default function HeroSection() {
   return (
     <>
-      <section className="intro hero">
-        <h1>
-          <span className="ln in0" style={d(150)}>Divisez par 10 <Chip icons={['claude', 'mail', 'notion']} at={1500} /> le temps</span>
-          <span className="ln in0" style={d(270)}>passé sur vos <Chip icons={['people', 'cal', 'linkedin']} at={1620} /> tâches</span>
-          <span className="ln in0" style={d(390)}><Chip icons={['bolt', 'bill', 'instagram']} at={1740} /> répétitives</span>
-        </h1>
-        <p className="lead in0" style={d(560)}>
-          Je construis le tableau de bord de votre entreprise et j&apos;automatise le travail répétitif, une tâche à la fois. Vous gardez les décisions.
-        </p>
-        <div className="acts in0" style={d(680)}>
+      <section className="intro hero hero-vsl">
+        <h1 className="in0" style={d(150)}>Voici comment j&apos;automatise les process des entreprises</h1>
+        <div className="vsl in0" style={d(330)}>
+          <iframe
+            src={VIDEO_SRC}
+            title="Voici comment j'automatise les process des entreprises"
+            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+            allowFullScreen
+            referrerPolicy="strict-origin-when-cross-origin"
+          />
+        </div>
+        <div className="acts in0" style={d(520)}>
           <BookButton place="ouverture" label={CALL_LABEL} />
           <Link className="btn big i-go" href="/services">Voir comment ça marche</Link>
         </div>

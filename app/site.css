@@ -376,3 +376,11 @@ body:has(.gate:not(.out)) { position:fixed; inset:0; width:100% }
 .site .res-empty { text-align:center; color:var(--soft) }
 @media (max-width:1020px) { .site .res-grid { grid-template-columns:repeat(3,minmax(0,1fr)) } }
 @media (max-width:700px) { .site .res-grid { grid-template-columns:repeat(2,minmax(0,1fr)) } .site .res-player { border-radius:18px } .site .res-card .btn { font-size:15px } }
+
+/* 08/12 : accueil ouvert par la vidéo de présentation, comme la landing Auto-Post (titre, vidéo 16:9, boutons dessous) */
+.site .hero-vsl { padding-top:clamp(48px,6vw,110px) }
+.site .hero-vsl h1 { font-size:clamp(32px,4.4vw,72px); line-height:1.04; max-width:15em }
+.site .hero-vsl .vsl { position:relative; width:100%; max-width:1040px; margin:var(--g5) auto 0; aspect-ratio:16/9; border-radius:var(--r); overflow:hidden; background:#000; border:1px solid var(--line); box-shadow:0 30px 70px rgba(0,0,0,.22) }
+.site .hero-vsl .vsl iframe { position:absolute; inset:0; width:100%; height:100%; border:0 }
+.site .hero-vsl .acts { margin-top:var(--g5) }
+@media (max-width:760px) { .site .hero-vsl h1 { font-size:clamp(28px,8vw,40px) } .site .hero-vsl .vsl { border-radius:16px } }
