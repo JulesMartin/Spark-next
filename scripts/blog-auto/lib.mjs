@@ -93,7 +93,9 @@ export async function allPosts() {
 const WORK = join(HOME, 'vide') // dossier vide : aucun CLAUDE.md ni réglage de projet ne s'invite dans le prompt
 mkdirSync(WORK, { recursive: true })
 
-export async function ask({ system, prompt, schema, web = false, model = 'opus', timeout = 900_000 }) {
+// Consommation par étape (journal) : sert à décider où économiser.
+export const usage = { cost: 0, tokens: 0 }
+export async function ask({ system, prompt, schema, web = false, model = 'opus', timeout = 900_000, step = '' }) {
   const args = ['-p', '--model', model, '--output-format', 'json', '--no-session-persistence',
     '--strict-mcp-config', '--setting-sources', '', '--system-prompt', system, '--json-schema', JSON.stringify(schema),
     ...(web ? ['--tools', 'WebSearch,WebFetch', '--allowedTools', 'WebSearch,WebFetch'] : ['--tools', ''])]
@@ -101,6 +103,10 @@ export async function ask({ system, prompt, schema, web = false, model = 'opus',
     try {
       const out = JSON.parse(await run('claude', args, { input: prompt, timeout, cwd: WORK }))
       if (out.is_error) throw new Error(String(out.result).slice(0, 300))
+      const u = out.usage ?? {}
+      const tok = (u.input_tokens ?? 0) + (u.cache_read_input_tokens ?? 0) + (u.cache_creation_input_tokens ?? 0)
+      usage.cost += out.total_cost_usd ?? 0; usage.tokens += tok + (u.output_tokens ?? 0)
+      log(`  [${step || 'claude'} · ${model}] ${Math.round(tok / 1000)}k lus, ${Math.round((u.output_tokens ?? 0) / 1000)}k écrits, ${(out.total_cost_usd ?? 0).toFixed(2)} $ équiv.`)
       return out.structured_output ?? JSON.parse(out.result)
     } catch (e) {
       let info = e.message
