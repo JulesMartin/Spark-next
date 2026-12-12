@@ -10,6 +10,13 @@
 - Détecteurs gratuits essayés en français le 30/11/2026 (38 textes humains, 14 articles IA) : AUC 0,04 à 0,49, inutilisables.
 - Limite Claude (429) : le passage s'arrête, l'article est repris le lendemain.
 
+## Sources, FAQ et corrections (12/12/2026)
+
+- **Sources** : la recherche rend chaque fait avec l'adresse, le titre de la page et son éditeur. Prix, pourcentages et grands nombres doivent être liés à leur page (ou dits par Jules dans la vidéo) : `unsourced` (`checks.mjs`) les fait reprendre, sans refuser l'article à lui seul au dernier essai. « ## Sources » en fin d'article est écrite par le script (`withSources`) avec les pages vraiment liées, la date et la vidéo, jamais par le modèle.
+- **FAQ** : 5 questions au moins, recherches réelles d'abord. Le nombre tiré de vraies recherches (mesurées ou suggérées par Google) est noté dans « Contrôles automatiques » (Sanity).
+- **Corrections ciblées** (`revise`) : après la première version, seules les phrases signalées changent. Avant, chaque essai réécrivait tout et créait de nouvelles erreurs : 11 articles sur 13 refusés du 07 au 12/12. Un gras de plus de 14 mots est retiré par le script au lieu de refuser l'article.
+- Relecture : conseils, conséquences logiques, images et renvois vers un autre article ne comptent plus comme « sans source » ; chiffres, faits vérifiables et expériences prêtées à Jules, toujours.
+
 ## Veille des mots-clés (`mots-cles.mjs`, 07/12/2026)
 
 - **Chaque jour** à 7 h 40 sur le VPS (`spark-mots-cles.timer`, installé par `deploy/spark-blog` de mon-board), gratuit, sans IA (08/12 : avant, le lundi seulement). Search Console et Bing à chaque passage ; suggestions 2 amorces par jour et 6 volumes Bing par jour (Google limite les serveurs).

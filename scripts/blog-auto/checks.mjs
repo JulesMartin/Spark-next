@@ -27,21 +27,72 @@ async function alive(url) {
   try { return (await fetch(url, opt)).status } catch { return 0 }
 }
 
+/* ── Sources ── */
+const FIGURE = /(?:[$€]\s?\d[\d\s.,]*|\d[\d\s.,]*\s?(?:€|\$|%|euros?\b|dollars?\b|pour ?cent\b|millions?\b|milliards?\b))/gi
+const kind = (f) => (/€|euro/i.test(f) ? '€' : /\$|dollar/i.test(f) ? '$' : /%|cent/i.test(f) ? '%' : /milliard/i.test(f) ? 'Md' : 'M')
+const figures = (s) => [...s.matchAll(FIGURE)].map((m) => {
+  const n = m[0].replace(/[^\d.,]/g, '').replace(/[.,]+$/, '').replace(/[.,](?=\d{3}(?!\d))/g, '').replace(',', '.')
+  return { key: `${Number(n)}${kind(m[0])}`, text: m[0].trim() }
+})
+const outside = (l) => /\]\(https?:\/\//.test(l.replaceAll(SITE, ''))
+
+// Prix, pourcentages et grands nombres donnés sans source : ni lien dans un paragraphe qui les cite, ni parole de Jules.
+export function unsourced(body, spoken) {
+  // Une liste compte avec la phrase qui l'introduit : « Tarifs selon [la page officielle](…) : » source toutes ses lignes.
+  const lines = []
+  for (const l of body.split('\n').filter((x) => x.trim())) {
+    if (/^\s*([-*]|\d+[.)])\s/.test(l) && lines.length && !lines.at(-1).startsWith('#')) lines.push(`${lines.pop()}\n${l}`)
+    else lines.push(l)
+  }
+  for (let i = lines.length; i--;) if (lines[i].startsWith('#')) lines.splice(i, 1)
+  const known = new Set([...lines.filter(outside).flatMap((l) => figures(l)), ...figures(spoken)].map((f) => f.key))
+  const out = new Map()
+  for (const l of lines.flatMap((x) => x.split('\n'))) for (const f of figures(plain(l))) if (!known.has(f.key) && !out.has(f.key)) out.set(f.key, `${f.text} (« ${plain(l).trim().slice(0, 120)} »)`)
+  return [...out.values()]
+}
+
+export const SOURCES = '## Sources'
+export const withoutSources = (body = '') => body.split(new RegExp(`^${SOURCES}\\s*$`, 'm'))[0].trim()
+
+// « ## Sources » écrit par le script, jamais par le modèle : les pages liées dans le texte (déjà vérifiées par check) et la vidéo.
+export function withSources(body, { facts, video, day }) {
+  const text = withoutSources(body)
+  const bare = (u) => u.replace(/\/$/, '')
+  const clean = (t) => t.replace(/[[\]*`\n]/g, ' ').replace(/\s*[—–]\s*/g, ' : ').replace(/\s+/g, ' ').trim()
+  const date = new Date(`${day}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+  const seen = new Set(), items = []
+  for (const [, label, url] of text.matchAll(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g)) {
+    if (url.startsWith(SITE) || seen.has(bare(url))) continue
+    seen.add(bare(url))
+    const f = facts.find((x) => bare(x.url) === bare(url))
+    const host = new URL(url).hostname.replace(/^www\./, '')
+    items.push(`- [${clean(f?.page || label)}](${url}), ${clean(f?.publisher || host)}, consulté le ${date}`)
+  }
+  if (video) items.push(`- Ma vidéo : [${clean(video.title)}](https://www.youtube.com/watch?v=${video.id})`)
+  return items.length ? `${text}\n\n${SOURCES}\n\n${items.join('\n')}` : text
+}
+
 // Renvoie { errors, body } : les liens externes morts ou jamais vus pendant la recherche perdent leur lien, le texte reste.
 export async function check(a, { posts, sources }) {
   const errors = []
-  let body = a.body.replace(/\r/g, '').trim()
+  let body = withoutSources(a.body.replace(/\r/g, ''))
+  // Un gras trop long n'est pas une raison de refuser : on garde le texte, on retire le gras.
+  body = body.replace(/\*\*([^*\n]+)\*\*/g, (m, t) => (t.trim().split(/\s+/).length > 14 ? t : m))
 
   const allowed = new Set(sources.map((u) => u.replace(/\/$/, '')))
   const slugs = new Set(posts.filter((p) => p.live).map((p) => `/blog/${p.slug}`))
   const pages = new Set(['/services', '/a-propos', '/blog'])
   const links = [...body.matchAll(/\[([^\]]+)\]\(([^)\s]+)\)/g)]
+  // Une autre page du même dépôt GitHub (versions, licence) est acceptée si elle répond.
+  const repo = (u) => u.match(/^https:\/\/github\.com\/[^/]+\/[^/#?]+/)?.[0]
+  const repos = new Set(sources.map(repo).filter(Boolean))
+  const dropped = [] // liens externes retirés : la phrase qui s'appuyait dessus est à reprendre
   let internal = 0, external = 0
   for (const [full, text, raw] of links) {
     const url = raw.replace(SITE, '')
     let ok
     if (url.startsWith('/')) { ok = slugs.has(url.replace(/#.*/, '').replace(/\/$/, '')) || pages.has(url); if (ok) internal++ }
-    else { const st = allowed.has(url.replace(/\/$/, '')) ? await alive(url) : 0; ok = (st >= 200 && st < 400) || st === 403; if (ok) external++ }
+    else { const st = allowed.has(url.replace(/\/$/, '')) || repos.has(repo(url)) ? await alive(url) : 0; ok = (st >= 200 && st < 400) || st === 403; if (ok) external++; else dropped.push(text) }
     body = body.replace(full, ok ? `[${text}](${url})` : text)
   }
   if (internal < 1) errors.push('Aucun lien interne valide : ajoute 1 à 3 liens vers des articles de la liste, dans une phrase où ils servent le lecteur.')
@@ -73,10 +124,9 @@ export async function check(a, { posts, sources }) {
   const heads = [...body.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1])
   if (heads.filter(has).length < 2) errors.push(`Le mot-clé « ${a.keyword} » doit être dans au moins 2 titres.`)
   const faq = body.match(/^## Questions fréquentes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? ''
-  if ((faq.match(/^### /gm) ?? []).length < 3) errors.push('FAQ absente ou incomplète : « ## Questions fréquentes » avec au moins 3 questions en ###.')
+  if ((faq.match(/^### /gm) ?? []).length < 5) errors.push('FAQ absente ou incomplète : « ## Questions fréquentes » avec au moins 5 vraies recherches en ###.')
   const bolds = [...body.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1])
   if (bolds.length < 3) errors.push('Mets en gras au moins 3 passages importants (quelques mots chacun).')
-  if (bolds.some((b) => b.split(/\s+/).length > 14)) errors.push('Un passage en gras dépasse 14 mots : garde seulement les mots importants.')
   if (kw.length) {
     const text = wordsOf(plain(body)).join(' ')
     const hits = text.split(kw.join(' ')).length - 1
@@ -85,9 +135,9 @@ export async function check(a, { posts, sources }) {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(a.slug) || a.slug.length > 70) errors.push('slug invalide (minuscules, tirets, 70 caractères au plus).')
   if (posts.some((p) => p.slug === a.slug)) errors.push(`Le slug ${a.slug} existe déjà.`)
   for (const p of posts) {
-    const o = overlap(body, p.body ?? '')
+    const o = overlap(body, withoutSources(p.body ?? ''))
     if (o > 0.08) errors.push(`${Math.round(o * 100)} % du texte reprend mot pour mot l'article « ${p.title} ».`)
   }
   if (errors.length) log('  contrôles :', errors.join(' | ').slice(0, 400))
-  return { errors, body, words: n }
+  return { errors, body, words: n, dropped }
 }
