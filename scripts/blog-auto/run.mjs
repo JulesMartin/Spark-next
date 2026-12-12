@@ -89,8 +89,8 @@ async function main() {
     // YouTube d'abord : un article tiré seulement d'Instagram passe quand il n'y en a plus (décision de Jules, 12/12).
     todo.sort((a, b) => !!b.urgent - !!a.urgent || hasYT(b) - hasYT(a) || turn(b) - turn(a) || long(b) - long(a) || b.value - a.value || b.added - a.added)
 
-    // Rattrapage : un brouillon refusé par l'ancienne relecture est corrigé (pas réécrit) et programmé s'il passe. Un par passage.
-    if (AUTO && !arg('dry')) await rescue(inv, p).catch((e) => { errors.push(`rattrapage : ${e.message}`); if (e.limit) throw e })
+    // Rattrapage : un brouillon refusé par l'ancienne relecture est corrigé (pas réécrit) et programmé s'il passe. Deux par passage.
+    if (AUTO && !arg('dry')) for (let k = 0; k < 2; k++) await rescue(inv, p).catch((e) => { errors.push(`rattrapage : ${e.message}`); if (e.limit) throw e })
 
     let n = 0
     for (const item of todo) {

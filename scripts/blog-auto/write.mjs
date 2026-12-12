@@ -254,6 +254,7 @@ ARTICLES DU BLOG POUR LES LIENS INTERNES (mots-clés déjà pris : n'en vise auc
     const tl = tells(a.body)
     a = { ...a, body: tl.body }
     const bare = [
+      ...c.soft,
       ...tl.list.map((x) => `Tournure d'IA : ${x}`),
       ...unsourced(a.body, text).map((x) => `Chiffre sans source : ${x}. Lie la page de la recherche qui le donne, ou retire-le.`),
       ...c.dropped.map((x) => `Lien retiré sur « ${x} » (page absente de la recherche ou morte) : lie une page de la recherche, ou reprends la phrase pour qu'elle ne renvoie plus à une page sans lien.`),

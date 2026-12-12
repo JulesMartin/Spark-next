@@ -110,6 +110,7 @@ export function withSources(body, { facts, video, day }) {
 // Renvoie { errors, body } : les liens externes morts ou jamais vus pendant la recherche perdent leur lien, le texte reste.
 export async function check(a, { posts, sources }) {
   const errors = []
+  const soft = [] // placement du mot-clé : repris tant qu'il reste un essai, ne refuse pas l'article au dernier
   let body = withoutSources(a.body.replace(/\r/g, ''))
   // Un gras trop long n'est pas une raison de refuser : on garde le texte, on retire le gras.
   body = body.replace(/\*\*([^*\n]+)\*\*/g, (m, t) => (t.trim().split(/\s+/).length > 14 ? t : m))
@@ -144,20 +145,22 @@ export async function check(a, { posts, sources }) {
   if (/\[ASK|\bTODO\b|lorem/i.test(all)) errors.push('Il reste un texte à compléter.')
   const low = all.toLowerCase().replace(/’/g, "'")
   const bad = BANNED.filter((w) => new RegExp(`(^|[^\\p{L}])${w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`, 'u').test(low))
-  if (bad.length) errors.push(`Mots ou formules bannis : ${bad.join(', ')}.`)
-  if (/\b(vous|votre|vos)\b/i.test(plain(body).replace(/«[^»]*»/g, ''))) errors.push('Tutoiement partout : pas de « vous ».')
+  const where = (re) => plain(body).split(/(?<=[.!?])\s+|\n/).filter((x) => re.test(x.toLowerCase().replace(/’/g, "'"))).slice(0, 3).map((x) => `« ${x.trim().slice(0, 140)} »`).join(' ; ')
+  if (bad.length) errors.push(`Mots ou formules bannis : ${bad.join(', ')} (${where(new RegExp(bad.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')))}).`)
+  const vous = /(?<![-\p{L}])(vous|votre|vos)(?![-\p{L}])/iu // « rendez-vous » n'est pas un vouvoiement
+  if (vous.test(plain(body).replace(/«[^»]*»/g, ''))) errors.push(`Tutoiement partout, pas de « vous » : ${where(vous)}.`)
 
   if (a.seoTitle.length < 35 || a.seoTitle.length > 60) errors.push(`seoTitle : ${a.seoTitle.length} caractères (35 à 60).`)
   if (a.excerpt.length < 110 || a.excerpt.length > 158) errors.push(`excerpt : ${a.excerpt.length} caractères (110 à 158).`)
   const kw = wordsOf(a.keyword).filter((w) => w.length > 2)
   const has = (s) => { const f = new Set(wordsOf(s)); return kw.filter((w) => f.has(w)).length >= Math.ceil(kw.length * 0.75) }
-  if (!has(a.seoTitle)) errors.push(`Le mot-clé « ${a.keyword} » manque dans seoTitle.`)
-  if (!has(plain(body).split(/\s+/).slice(0, 100).join(' '))) errors.push(`Le mot-clé « ${a.keyword} » manque dans les 100 premiers mots.`)
+  if (!has(a.seoTitle)) soft.push(`Le mot-clé « ${a.keyword} » manque dans seoTitle.`)
+  if (!has(plain(body).split(/\s+/).slice(0, 100).join(' '))) soft.push(`Le mot-clé « ${a.keyword} » manque dans les 100 premiers mots.`)
   const paras = body.split(/\n\s*\n/).filter((p) => p.trim() && !/^(#|[-*] |\d+[.)] )/.test(p.trim()))
-  if (!has(plain(paras[0] ?? ''))) errors.push(`Le mot-clé « ${a.keyword} » manque dans le premier paragraphe.`)
-  if (!has(plain(paras.at(-1) ?? ''))) errors.push(`Le mot-clé « ${a.keyword} » manque dans le dernier paragraphe.`)
+  if (!has(plain(paras[0] ?? ''))) soft.push(`Le mot-clé « ${a.keyword} » manque dans le premier paragraphe.`)
+  if (!has(plain(paras.at(-1) ?? ''))) soft.push(`Le mot-clé « ${a.keyword} » manque dans le dernier paragraphe.`)
   const heads = [...body.matchAll(/^#{2,3} (.+)$/gm)].map((m) => m[1])
-  if (heads.filter(has).length < 2) errors.push(`Le mot-clé « ${a.keyword} » doit être dans au moins 2 titres.`)
+  if (heads.filter(has).length < 2) soft.push(`Le mot-clé « ${a.keyword} » doit être dans au moins 2 titres ## ou ### (titres actuels : ${heads.slice(0, 8).map((h) => `« ${h} »`).join(', ')}). Reformule un ou deux de ces titres.`)
   const faq = body.match(/^## Questions fréquentes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? ''
   if ((faq.match(/^### /gm) ?? []).length < 5) errors.push('FAQ absente ou incomplète : « ## Questions fréquentes » avec au moins 5 vraies recherches en ###.')
   const bolds = [...body.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1])
@@ -172,6 +175,6 @@ export async function check(a, { posts, sources }) {
     const o = overlap(body, withoutSources(p.body ?? ''))
     if (o > 0.08) errors.push(`${Math.round(o * 100)} % du texte reprend mot pour mot l'article « ${p.title} ».`)
   }
-  if (errors.length) log('  contrôles :', errors.join(' | ').slice(0, 400))
-  return { errors, body, words: n, dropped }
+  if (errors.length || soft.length) log('  contrôles :', [...errors, ...soft].join(' | ').slice(0, 400))
+  return { errors, soft, body, words: n, dropped }
 }
