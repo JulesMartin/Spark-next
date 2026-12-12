@@ -49,6 +49,18 @@ async function alertOwner(subject, text) {
   if (r.ok) saveJson('alert.json', { at: Date.now() })
 }
 
+async function rescue(inv, p) {
+  p.rescued ??= {}
+  const post = (await allPosts()).find((x) => x.status === 'draft' && /CONTRÔLES NON PASSÉS/.test(x.quality ?? '') && !p.rescued[x._id] && x.sources?.length)
+  if (!post) return
+  p.rescued[post._id] = new Date().toISOString()
+  saveJson('plan.json', p)
+  const item = p.articles.find((a) => a.slug === post.slug) ?? { subject: post.title, angle: post.excerpt ?? '', question: post.quality?.match(/^Mot-clé : (.+)$/m)?.[1] ?? post.title, seeds: [], sources: post.sources }
+  const r = await write({ ...item, seeds: item.seeds?.length ? item.seeds : [item.question] }, inv, { existing: post })
+  if (r.ok && p.articles.includes(item)) Object.assign(item, { state: 'done', at: Date.now() })
+  saveJson('plan.json', p)
+}
+
 async function main() {
   const lock = join(HOME, 'lock')
   if (existsSync(lock) && Date.now() - statSync(lock).mtimeMs < 3 * 3_600_000) {
@@ -59,7 +71,9 @@ async function main() {
   try {
     const waiting = AUTO || arg('dry') ? 0 : await drafts()
     if (waiting >= MAX_DRAFTS) return log(`${waiting} brouillons attendent une relecture : rien à écrire.`)
-    const inv = await collect()
+    const p0 = readJson('plan.json', { articles: [], skip: {} })
+    const hasYT = (a) => a.sources.some((k) => k.startsWith('yt:'))
+    const inv = await collect({ ytLeft: p0.articles.filter((a) => a.state === 'todo' && hasYT(a)).length })
     const p = await plan(inv).catch((e) => (errors.push(`plan : ${e.message}`), readJson('plan.json', { articles: [], skip: {} })))
     // Recherches réelles demandées et sans article → articles tirés des vidéos qui y répondent (une fois par jour).
     // Une limite de Claude ici ne bloque pas l'article du jour : on passe.
@@ -72,7 +86,11 @@ async function main() {
     const long = (a) => a.sources.some((k) => inv[k] && !inv[k].short)
     const last = p.articles.filter((a) => a.state === 'done').sort((a, b) => (b.at ?? 0) - (a.at ?? 0))[0]
     const turn = (a) => (a.from === 'data') === (last?.from !== 'data')
-    todo.sort((a, b) => !!b.urgent - !!a.urgent || turn(b) - turn(a) || long(b) - long(a) || b.value - a.value || b.added - a.added)
+    // YouTube d'abord : un article tiré seulement d'Instagram passe quand il n'y en a plus (décision de Jules, 12/12).
+    todo.sort((a, b) => !!b.urgent - !!a.urgent || hasYT(b) - hasYT(a) || turn(b) - turn(a) || long(b) - long(a) || b.value - a.value || b.added - a.added)
+
+    // Rattrapage : un brouillon refusé par l'ancienne relecture est corrigé (pas réécrit) et programmé s'il passe. Un par passage.
+    if (AUTO && !arg('dry')) await rescue(inv, p).catch((e) => { errors.push(`rattrapage : ${e.message}`); if (e.limit) throw e })
 
     let n = 0
     for (const item of todo) {

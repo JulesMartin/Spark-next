@@ -27,6 +27,41 @@ async function alive(url) {
   try { return (await fetch(url, opt)).status } catch { return 0 }
 }
 
+/* ── Tournures d'IA en français (sans IA, à chaque essai) ── */
+const STAGED = ['ce qui fera la différence', 'la vraie différence', "c'est là que", "et c'est là", 'voici le truc', 'spoiler', 'le meilleur dans tout ça',
+  'le plus fou', 'autrement dit', 'tout simplement', 'littéralement', 'véritable', 'le vrai sujet', 'la bonne nouvelle', 'la mauvaise nouvelle',
+  'pas de panique', 'rassure-toi', 'sans surprise', 'et devine', 'tu l\'as compris', 'tu l\'auras compris', 'en un mot', 'bref,', 'le résultat est']
+const REVEAL = /(^|[.!?]\s+|^[-*]\s+)(Résultat|Le hic|La raison|Le piège|Verdict|Bonus|Le problème|La solution|Le secret|Mon conseil|En clair|La clé|Le principe|L'idée|Le constat|La preuve|Moralité)\s*:/m
+const RECAP = /^#{2,3} .*(retenir|en bref|récap|résumé|ce qu'il faut savoir|points clés|conclusion)/im
+
+// Corrige ce qui est mécanique (gras en étiquette) et renvoie le reste à corriger, phrase citée.
+export function tells(body) {
+  const out = []
+  // « **Attention au nom :** » ou « - **L'angle.** » : étiquettes en gras, typique d'un texte généré. Le gras part, le texte reste.
+  body = body.replace(/^(\s*(?:[-*]|\d+[.)])?\s*)\*\*([^*\n]{1,45}?[.:!?])\*\*/gm, '$1$2')
+  const text = plain(body.split('\n').filter((l) => !l.startsWith('#')).join('\n'))
+  const lines = body.split('\n').filter((l) => l.trim() && !l.startsWith('#'))
+  const cite = (i, n = 110) => `« ${text.slice(Math.max(0, i - 10), i + n).replace(/\s+/g, ' ').trim()} »`
+  for (const m of text.matchAll(/\b(?:ce n'est|c'est|ce n’est|c’est) pas (?:qu)?[^.!?\n]{1,90}?, (?:c'est|c’est)\b/gi)) out.push(`« Ce n'est pas X, c'est Y » : ${cite(m.index)}. Dis directement ce qui est.`)
+  for (const m of text.matchAll(/\bpas (?:seulement|juste|uniquement) [^.!?\n]{1,60}?, (?:mais|c'est)\b/gi)) out.push(`« Pas seulement X, mais Y » : ${cite(m.index)}.`)
+  for (const l of lines) { const m = plain(l).match(REVEAL); if (m) out.push(`Révélation après deux-points (« ${m[2]} : ») : ${cite(text.indexOf(plain(l).trim().slice(0, 30)))}. Écris la phrase entière.`) }
+  for (const m of text.matchAll(/(?:^|[.!]\s+)((?:[\p{L}'’]+\s){0,3}[\p{L}'’]+\s?\?)\s+\p{Lu}/gmu)) out.push(`Question-réponse mise en scène (« ${m[1]} ») : ${cite(m.index)}. Donne l'information sans la question.`)
+  const low = text.toLowerCase().replace(/’/g, "'")
+  for (const w of STAGED) { const i = low.indexOf(w); if (i >= 0) out.push(`Formule de mise en scène « ${w} » : ${cite(i)}.`) }
+  if (RECAP.test(body)) out.push(`Section récapitulative (« ${body.match(RECAP)[0].replace(/^#+\s*/, '')} ») : elle répète l'article. Supprime-la ou remplace-la par une information nouvelle.`)
+  const opens = new Map()
+  for (const l of lines.filter((x) => !/^\s*([-*]|\d+[.)])\s/.test(x))) { const k = plain(l).replace(/^[-*\d.)\s]+/, '').split(/\s+/).slice(0, 2).join(' ').toLowerCase(); if (k.length > 3) opens.set(k, (opens.get(k) ?? 0) + 1) }
+  for (const [k, n] of opens) if (n >= 3 && !/^(tu |le |la |les |un |une |si |pour |avec |dans |sur |en )/.test(`${k} `)) out.push(`${n} paragraphes ou lignes commencent par « ${k} » : varie.`)
+  const n = (low.match(/\bpermet(tent)? de\b/g) ?? []).length
+  if (n > 3) out.push(`« permet de » ${n} fois : dis ce que fait l'outil (« sert à », un verbe direct).`)
+  // Phrases-chutes : un paragraphe d'une phrase courte qui clôt une section, plus de deux fois.
+  const chutes = body.split(/\n(?=## )/).map((sec) => sec.trim().split(/\n\s*\n/).at(-1)).filter((p) => p && !/^(#|[-*]|\d)/.test(p) && plain(p).split(/\s+/).length <= 12)
+  if (chutes.length > 2) out.push(`${chutes.length} sections finissent sur une phrase-chute courte (${chutes.slice(0, 3).map((x) => `« ${plain(x).trim()} »`).join(', ')}) : supprime-les ou intègre-les au paragraphe d'avant.`)
+  const bold = (body.match(/\*\*[^*]+\*\*/g) ?? []).length, words = text.split(/\s+/).length
+  if (bold > Math.max(4, words / 200)) out.push(`${bold} passages en gras pour ${words} mots : garde le gras pour 1 passage tous les 200 mots au plus, ceux qu'un lecteur pressé doit voir.`)
+  return { body, list: [...new Set(out)] }
+}
+
 /* ── Sources ── */
 const FIGURE = /(?:[$€]\s?\d[\d\s.,]*|\d[\d\s.,]*\s?(?:€|\$|%|euros?\b|dollars?\b|pour ?cent\b|millions?\b|milliards?\b))/gi
 const kind = (f) => (/€|euro/i.test(f) ? '€' : /\$|dollar/i.test(f) ? '$' : /%|cent/i.test(f) ? '%' : /milliard/i.test(f) ? 'Md' : 'M')
@@ -126,7 +161,6 @@ export async function check(a, { posts, sources }) {
   const faq = body.match(/^## Questions fréquentes\s*$([\s\S]*?)(?=^## |$(?![\s\S]))/m)?.[1] ?? ''
   if ((faq.match(/^### /gm) ?? []).length < 5) errors.push('FAQ absente ou incomplète : « ## Questions fréquentes » avec au moins 5 vraies recherches en ###.')
   const bolds = [...body.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1])
-  if (bolds.length < 3) errors.push('Mets en gras au moins 3 passages importants (quelques mots chacun).')
   if (kw.length) {
     const text = wordsOf(plain(body)).join(' ')
     const hits = text.split(kw.join(' ')).length - 1

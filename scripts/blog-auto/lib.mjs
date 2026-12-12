@@ -31,6 +31,9 @@ for (const line of existsSync(ENV_FILE) ? readFileSync(ENV_FILE, 'utf8').split('
 // Réglages (dans .env.local). Par défaut : brouillons relus par Jules, aucun service payant.
 export const AUTO = env.BLOG_PUBLICATION === 'auto' // 'auto' = programmé à 17 h sans relecture
 export const PAID = env.BLOG_PAYANT === 'oui' // treg (Instagram, secours YouTube) et Pangram
+// Reels Instagram par treg (≈ 0,2 centime la liste ou le texte d'un reel) : 'oui' toujours, 'non' jamais,
+// 'auto' (défaut) seulement quand plus aucun article tiré de YouTube n'attend (décision de Jules, 12/12).
+export const IG_MODE = PAID ? 'oui' : env.BLOG_INSTAGRAM || 'auto'
 
 export const log = (...a) => console.log(new Date().toISOString().slice(0, 19), ...a)
 export const readJson = (name, fallback) => {
@@ -80,7 +83,7 @@ export async function mutate(mutations, { dryRun = false } = {}) {
 export async function allPosts() {
   const posts = await query(
     `*[_type == "post" && !(_id in path("drafts.**"))] | order(publishedAt desc) {
-      _id, title, "slug": slug.current, excerpt, body, tags, status, publishedAt, youtubeUrl, sources }`
+      _id, title, seoTitle, "slug": slug.current, excerpt, body, tags, status, publishedAt, youtubeUrl, sources, quality }`
   )
   return posts.map((p) => {
     const id = p.youtubeUrl?.match(/(?:v=|youtu\.be\/|shorts\/)([\w-]{11})/)?.[1]
@@ -186,7 +189,7 @@ async function youtubeTranscript(id) {
 }
 
 async function treg(endpoint, body) {
-  if (!PAID) throw new Error('service payant désactivé')
+  if (!PAID && !endpoint.includes('instagram')) throw new Error('service payant désactivé')
   const out = JSON.parse(await run('treg', ['call', endpoint, '--method', 'POST', '--data', JSON.stringify(body)]))
   return out.output ?? out
 }
@@ -212,7 +215,7 @@ export async function listInstagram(pages = 1) {
 export async function transcript(src) {
   const f = join(TRANSCRIPTS, `${src.key.replace(':', '-')}.txt`)
   if (existsSync(f)) return readFileSync(f, 'utf8')
-  if (src.key.startsWith('ig:') && !PAID) return ''
+  if (src.key.startsWith('ig:') && !(PAID || src.allowed)) return ''
   if (src.key.startsWith('yt:') && !YTDLP) throw Object.assign(new Error('texte pas encore envoyé par le Mac'), { wait: true })
   const text = src.key.startsWith('yt:') ? await youtubeTranscript(src.id) : await instagramTranscript(src.id)
   if (text) writeFileSync(f, text)
